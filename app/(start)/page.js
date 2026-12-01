@@ -1,4 +1,3 @@
-import FormLoader from "@/components/features/loading/FormLoader";
 import Spotlight from "@/components/features/city-picker/Spotlight";
 import Button from "@/components/ui/Button";
 import { selectCity } from "@/lib/actions/city";
@@ -44,11 +43,10 @@ export default async function CityPage({ searchParams }) {
                 <input type="hidden" name="city_id" value={city.id} />
                 <input type="hidden" name="next" value={nextPage} />
 
+                {/* Ingen loader her: efter Vælg by er det nedtællingen på /film, der er i fokus */}
                 <Button type="submit" variant="tile">
                   {city.name}
                 </Button>
-                {/* Viser "Indlæser", mens formularen sendes */}
-                <FormLoader />
               </form>
             </li>
           ))}
