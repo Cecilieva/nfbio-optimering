@@ -1,0 +1,26 @@
+# Pinger Supabase, så projektet ikke bliver sat på pause, når der ikke er trafik.
+# GitHub kører kun planlagte workflows fra main, så filen skal ligge her.
+# Kræver to secrets i GitHub (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_URL  og  SUPABASE_KEY (samme værdier som i .env.local)
+name: Supabase ping
+
+on:
+  schedule:
+    # Mandag og torsdag kl. 08:00 (UTC)
+    - cron: "0 8 * * 1,4"
+  # Gør det muligt at køre den i hånden under fanen Actions
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hent én by fra databasen
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          curl --fail --silent --show-error \
+            "$SUPABASE_URL/rest/v1/cities?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_KEY"
