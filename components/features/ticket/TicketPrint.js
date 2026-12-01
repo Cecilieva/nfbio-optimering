@@ -9,7 +9,7 @@ import styles from "./TicketPrint.module.css";
 // Billetten printes: den kører ud af printersprækken.
 // Først står der "Din billet klargøres til udprintning …" i 3 sekunder, så printes billetten.
 // Når billetten er ude, skifter titlen til "Din billet er printet", teksten og knappen under
-// billetten toner frem, og popkornene drysser som tegn på succes.
+// billetten toner frem, og popkornene skydes op nedefra som tegn på succes.
 //
 //   subtitle - fx "Clayface · i dag kl. 19.30 · Aarhus Bio"
 //   ticket   - billetten (Ticket)
@@ -63,7 +63,8 @@ export default function TicketPrint({ subtitle, ticket, children }) {
         </div>
       </div>
 
-      <PopcornShower />
+      {/* Popkornene skydes op, når billetten er printet */}
+      <PopcornShower active={printed} />
     </div>
   );
 }

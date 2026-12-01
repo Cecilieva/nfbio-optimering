@@ -1,4 +1,4 @@
-/* Dækker hele skærmen, men kan ikke klikkes på */
+/* Dækker hele skærmen, men kan ikke klikkes på (musen lyttes på hele vinduet i PopcornShower.js) */
 .shower {
   position: fixed;
   inset: 0;
@@ -6,51 +6,21 @@
   pointer-events: none;
 }
 
-/* Ét popkorn. Billedet er lidt mindre end boksen, så det står i midten */
+/* Ét popkorn på sin startplads. Svg'en skaleres op til hele boksen.
+   Det er skjult, til det bliver skudt op - JavaScript flytter det med transform */
 .popcorn {
   position: absolute;
   top: var(--y);
   left: var(--x);
-  width: var(--size-icon); /* 24px */
-  height: var(--size-icon);
-  object-fit: none;
-  /* steps(1): det hopper fra trin til trin uden at glide (som i Figma).
-     Hvert popkorn venter, til billetten er printet, og det er dets tur */
-  animation: popcorn-rise var(--duration-popcorn-burst) steps(1, end) both;
-  animation-delay: calc(var(--delay-popcorn-shower) + var(--duration-ticket-print) * var(--start));
+  width: var(--size-popcorn-shower); /* 32px */
+  height: var(--size-popcorn-shower);
+  object-fit: contain;
+  opacity: 0;
+  will-change: transform;
 }
 
-/* Popkornet flyver op i fire hop - lidt kortere hver gang - og popper, når det lander */
-@keyframes popcorn-rise {
-  0% {
-    opacity: 0;
-    translate: 0 var(--rise);
-    scale: var(--scale-popcorn-start);
-  }
-  1% {
-    opacity: 1;
-  }
-  21% {
-    translate: 0 calc(var(--rise) * 0.6);
-  }
-  42% {
-    translate: 0 calc(var(--rise) * 0.3);
-  }
-  63% {
-    translate: 0 calc(var(--rise) * 0.1);
-  }
-  83% {
-    translate: 0 0;
-    scale: var(--scale-popcorn-pop);
-  }
-  100% {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-  }
-}
-
-/* Har man slået animationer fra, ligger popkornene bare på plads */
+/* Har man slået animationer fra, ligger popkornene stille på gulvet */
 :global(html[data-motion="reduce"]) .popcorn {
-  animation: none;
+  top: calc(100% - var(--size-popcorn-shower));
+  opacity: 1;
 }
