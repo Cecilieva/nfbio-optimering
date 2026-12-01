@@ -232,7 +232,7 @@ export default function HeaderSearch({ movies, cinemas = [], className, triggerC
                       >
                         {/* Plakaten eller biografens billede – eller en tom boks */}
                         {item.image ? (
-                          <img src={item.image} alt="" className={styles.poster} />
+                          <Image src={item.image} alt="" width={40} height={60} className={styles.poster} />
                         ) : (
                           <span className={styles.poster} aria-hidden="true" />
                         )}

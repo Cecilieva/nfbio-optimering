@@ -166,6 +166,7 @@
 .image {
   flex-shrink: 0;
   width: var(--size-search-poster-width);
+  height: auto; /* højden følger aspect-ratio, ikke height fra <Image> */
   aspect-ratio: 2 / 3;
   background: var(--color-option-background-active);
   object-fit: cover;
