@@ -1,17 +1,44 @@
-/* Kortet rundt om salen */
+/* Salen (boksen rundt om står i SeatSelection) */
 .hall {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--space-2);
   align-items: center;
-  min-width: 0; /* kortet må gerne være smallere end sæderne - så kan man scrolle i stedet */
-  padding: var(--space-8);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-medium);
-  background: var(--color-option-background);
+  justify-content: center;
+  min-width: 0; /* salen må gerne være smallere end sæderne - så kan man scrolle i stedet */
 }
 
+.hall p {
+  margin: 0;
+}
+
+/* Navn, lærred og sæder: lige så brede som sæderne (men aldrig bredere end boksen) */
+.room {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* "Bio 5" i venstre side og "94 ledige pladser" i højre */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-4);
+}
+
+.name {
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-black);
+}
+
+.free,
 .screenLabel {
   margin: 0;
   color: var(--color-text-secondary);
@@ -23,8 +50,7 @@
 
 .screen {
   position: relative;
-  width: 100%;
-  max-width: var(--size-seat-map-screen-width);
+  align-self: stretch;
   height: var(--size-hall-screen-height);
   overflow: hidden;
 }
@@ -48,18 +74,23 @@
 
 /* ---------- Sæderne ---------- */
 
+/* overflow klipper alt uden for kassen - derfor 4px luft i siderne og forneden,
+   så den gule kant (sæde alene) og fokus-ringen ikke bliver skåret af i yderste række og kolonne */
 .scroll {
   max-width: 100%;
   overflow-x: auto;
-  padding-top: var(--space-4);
+  padding: var(--space-4) var(--space-1) var(--space-1);
 }
 
-/* Rækkenummer | én kolonne pr. sæde. --hall-columns sættes i SeatMap.js */
+/* Rækkenummer | én kolonne pr. sæde | rækkenummer. --hall-columns sættes i SeatMap.js */
 .grid {
   display: grid;
-  grid-template-columns: var(--size-hall-row-label) repeat(var(--hall-columns), var(--size-hall-seat));
+  grid-template-columns:
+    var(--size-hall-row-label)
+    repeat(var(--hall-columns), var(--size-hall-seat))
+    var(--size-hall-row-label);
   grid-auto-rows: var(--size-hall-seat);
-  gap: var(--space-2);
+  gap: var(--space-3) var(--space-2);
   align-items: center;
 }
 
@@ -67,6 +98,10 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-x-small);
   line-height: var(--line-height-snug);
+}
+
+.rowLabelRight {
+  text-align: right;
 }
 
 /* Knappen om hvert sæde - kun selve stolen skal kunne ses */
@@ -79,11 +114,11 @@
   border-radius: var(--radius-x-small);
   background: none;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--easing-standard);
 }
 
-/* Et ledigt sæde løfter sig lidt, når man holder musen over det */
-.seatButton:hover:not(:disabled) {
+/* Et ledigt sæde løfter sig lidt, når man holder musen over det.
+   Kun stolen bliver større - knappen (og dens gule kant og fokus-ring) står stille */
+.seatButton:hover:not(:disabled) .seat {
   transform: scale(var(--scale-seat-hover));
 }
 
@@ -96,9 +131,16 @@
   cursor: not-allowed;
 }
 
+/* Et ledigt sæde, som valget efterlader alene: gul kant i samme farve som "Få pladser" */
+.seatButton[data-lone] {
+  outline: var(--border-width) solid var(--color-status-warning);
+  outline-offset: var(--space-0-5);
+}
+
 .seat {
   width: var(--size-hall-seat);
   height: var(--size-hall-seat);
+  transition: transform var(--duration-fast) var(--easing-standard);
 }
 
 /* ---------- Forklaringen nederst ---------- */
@@ -122,32 +164,48 @@
   line-height: var(--line-height-snug);
 }
 
-/* Desktop: siden kan ikke scrolles. Er skærmen for lav, scroller sæderne inde i kortet,
-   mens lærredet og forklaringen bliver stående */
-@media (min-width: 64rem) { /* 1024px */
+/* Mobil (som på nfbio.dk): salen fylder hele bredden med rækkenumrene yderst i hver side.
+   Hele cellen er knappen (mindst 24px - touch target), og stolen står lidt mindre i midten, så der er luft imellem.
+   Er salen for bred til 24px pr. sæde, kan den scrolles - rækkenumrene står fast i siderne */
+@media (max-width: 48rem) {
+  .room {
+    width: 100%;
+  }
+
   .scroll {
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow: auto;
+    width: 100%;
+    padding-inline: 0;
   }
 
-  .screenLabel,
-  .screen,
-  .legend {
-    flex-shrink: 0;
+  .grid {
+    grid-template-columns:
+      var(--size-hall-row-label)
+      repeat(var(--hall-columns), minmax(var(--size-hall-seat), 1fr))
+      var(--size-hall-row-label);
+    column-gap: 0;
   }
-}
 
-/* Lav skærm (fx en bærbar): mindre luft foroven og forneden i kortet */
-@media (min-width: 64rem) and (max-height: 60rem) { /* 1024px bred, under 960px høj */
-  .hall {
-    padding-block: var(--space-4);
+  .seatButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-}
 
-/* Små skærme: mindre luft i kortet */
-@media (max-width: 30rem) { /* 480px */
-  .hall {
-    padding: var(--space-4);
+  .seatButton .seat {
+    width: calc(var(--size-hall-seat) - var(--space-1));
+    height: calc(var(--size-hall-seat) - var(--space-1));
+  }
+
+  /* Rækkenumrene står fast, når salen scrolles - sæderne glider ind under dem */
+  .rowLabel {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-option-background);
+  }
+
+  .rowLabelRight {
+    right: 0;
+    left: auto;
   }
 }

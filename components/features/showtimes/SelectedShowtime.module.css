@@ -1,18 +1,19 @@
-/* "Din forestilling": boks med runde hjørner under skemaet */
-.bar {
+/* "Din forestilling": banneret og (når salen er foldet ud) sædevalget - 8px imellem */
+.selected {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  padding: var(--space-4) var(--space-6);
-  border-radius: var(--radius-medium);
-  background: var(--color-option-background);
+  gap: var(--space-2);
 }
 
-/* Plakat, tekst og knapper på én linje */
-.top {
+/* Banneret: plakat, tekst og knapper på én linje i en boks med runde hjørner */
+.bar {
   display: flex;
   gap: var(--space-4);
   align-items: center;
+  padding: var(--space-4) var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-option-background);
 }
 
 .poster {
@@ -76,43 +77,9 @@
   height: auto;
 }
 
-/* ---------- Salen (når man har klikket "Se salen") ---------- */
-
-/* Salen til venstre og teksten til højre */
-.hall {
-  display: flex;
-  gap: var(--space-10);
-  align-items: center;
-  min-width: 0;
-}
-
-.hallText p {
-  margin: 0;
-}
-
-/* Teksten ved siden af salen */
-.hallText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-/* "Overblik over salen" - stor og fed */
-.hallTitle {
-  color: var(--color-text);
-  font-size: var(--font-size-medium);
-  font-weight: var(--font-weight-bold);
-}
-
-/* "Du vælger selv pladser i næste trin." - lille og dæmpet */
-.hallHint {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-x-small);
-}
-
-/* Tablet og mobil: knapperne under teksten, og salen over teksten */
+/* Tablet og mobil: knapperne under teksten */
 @media (max-width: 48rem) {
-  .top {
+  .bar {
     flex-wrap: wrap;
   }
 
@@ -122,11 +89,6 @@
 
   .title {
     font-size: var(--font-size-small);
-  }
-
-  .hall {
-    flex-direction: column;
-    align-items: stretch;
   }
 }
 

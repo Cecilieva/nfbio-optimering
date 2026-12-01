@@ -61,8 +61,8 @@
   color: var(--color-button-primary-text); /* Buttons/Primær tekst – altid lys, også i familie */
 }
 
-/* Buttons/Primær hover */
-.button[data-variant="primary"]:hover {
+/* Buttons/Primær hover - kun når knappen kan trykkes */
+.button[data-variant="primary"]:hover:not(:disabled) {
   background: var(--color-button-primary-hover);
 }
 
@@ -80,15 +80,22 @@
   background: transparent;
 }
 
-/* Buttons/Sekundær hover – "Følg film" beholder den når den er slået til */
-.button[data-variant="secondary"]:hover,
-.button[data-variant="more"]:hover,
-.button[data-variant="outline"]:hover,
+/* Buttons/Sekundær hover (kun når knappen kan trykkes) – "Følg film" beholder den når den er slået til */
+.button[data-variant="secondary"]:hover:not(:disabled),
+.button[data-variant="more"]:hover:not(:disabled),
+.button[data-variant="outline"]:hover:not(:disabled),
 .button[data-variant="outline"][aria-pressed="true"] {
   background: var(--color-button-secondary-hover);
 }
 
-.button[data-variant="primary"]:disabled,
+/* Primær, der ikke kan trykkes (fx "Fortsæt" før alle sæder er valgt): grå og tonet ned
+   som minus/plus ved billettyperne, så det er tydeligt, at man ikke kan gå videre */
+.button[data-variant="primary"]:disabled {
+  background: var(--color-option-background-active);
+  opacity: var(--opacity-stepper-disabled);
+  cursor: not-allowed;
+}
+
 .button[data-variant="secondary"]:disabled,
 .button[data-variant="more"]:disabled {
   opacity: var(--opacity-hover);

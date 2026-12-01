@@ -30,7 +30,7 @@ export default function TicketPrint({ subtitle, ticket, children }) {
   return (
     <div className={styles.print}>
       <StepHeader
-        step={4}
+        step={3}
         centered
         title={
           printed ? (

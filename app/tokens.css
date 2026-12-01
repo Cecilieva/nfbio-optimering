@@ -458,16 +458,12 @@
   --size-hall-row-label: 1.25rem; /* 20px - rækkenummeret i hver side */
   --size-hall-screen-height: 2.5rem; /* 40px - lærredet */
   --size-hall-screen-line: 0.8125rem; /* 13px - den lyse streg øverst på lærredet */
-  --space-hall-legend: 1.125rem; /* 18px - mellem punkterne i forklaringen */
-  --radius-hall-map: 0.875rem; /* 14px - boksen om salen */
-  --font-size-hall-legend: 0.8125rem; /* 13px - "Ledig", "Optaget" … */
   --scale-seat-hover: 1.15; /* Et sæde løfter sig lidt ved hover */
-  --size-seat-map-screen-width: 35rem; /* 560px - lærredet over salen */
+  --size-seat-panel-width: 21.375rem; /* 342px - panelet "Dine billetter" ved siden af salen på filmsiden */
   /* "Udsigt fra sædet": lærredet i perspektiv - helt ude i siden og forrest/bagerst */
   --size-seat-view-screen-height: 5.938rem; /* 95px - lærredet set fra sædet … */
   --size-seat-view-screen-box-width: 14.75rem; /* 236px - … selve lærredet uden glød */
   --size-seat-view-screen-box-height: 5.5rem; /* 88px */
-  --aspect-seat-view-screen: 236 / 88; /* Lærredet beholder sin form, når det bliver mindre på en lav skærm */
   --size-seat-view-screen-glow: 2.5rem; /* 40px - gløden stikker så langt ud til alle sider */
   --perspective-seat-view: 25rem; /* Hvor kraftig 3D-effekten er (mindre = kraftigere) */
   --angle-seat-view-turn: 30deg; /* Lærredet drejer højst så meget, når man sidder helt ude i siden … */
@@ -476,9 +472,9 @@
   --scale-seat-view-back: 0.8; /* … bagerste række: mindre */
   --distance-seat-view-screen: 1.5px; /* Lærredet glider lidt op på plads */
 
-  /* Købsflowet (Figma "Trin-header" og "Vælg antal-kort") */
+  /* Købsflowet (Figma "Trin-header" og overlays) */
   --size-step-bar-height: 4px; /* en streg i trinbjælken */
-  --size-ticket-card-width: 29.167rem; /* 467px - "Vælg antal-kort" */
+  --size-ticket-card-width: 29.167rem; /* 467px - bredden på overlays (fx "Tiden er udløbet") */
   --size-stepper-count: 1.25rem; /* 20px - tallet mellem plus og minus */
   --opacity-stepper-disabled: 0.4;
   --size-bottom-bar-height: calc(var(--size-icon) + 2 * var(--space-6)); /* 72px - 24px stol + luften over og under */
