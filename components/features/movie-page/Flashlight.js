@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Flashlight.module.css";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -83,7 +84,8 @@ export default function Flashlight({ image }) {
         data-mode={zone ? "follow" : "auto"}
         style={{ "--light-x": position.x, "--light-y": position.y }}
       >
-        <img src={image} alt="" className={styles.image} />
+        {/* fill: billedet fylder keglen (som MovieHero). preload: det største billede øverst på siden */}
+        <Image src={image} alt="" fill preload sizes="100vw" className={styles.image} />
       </div>
     </div>
   );

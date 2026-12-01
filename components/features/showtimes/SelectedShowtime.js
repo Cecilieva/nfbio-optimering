@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import Button from "@/components/ui/Button";
 import { formatDayKey, formatDayMonthShort, formatTime } from "@/lib/format";
@@ -42,7 +43,7 @@ export default function SelectedShowtime({ movie, showtime, hallLayout }) {
     <section className={styles.bar} aria-label="Din forestilling">
       <div className={styles.top}>
         {/* Den lille plakat */}
-        {movie.poster_url && <img src={movie.poster_url} alt="" className={styles.poster} />}
+        {movie.poster_url && <Image src={movie.poster_url} alt="" width={48} height={72} className={styles.poster} />}
 
         <div className={styles.text}>
           <p className={styles.label}>Din forestilling</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import TextField from "@/components/ui/TextField";
 import styles from "./FilterField.module.css";
@@ -202,7 +203,7 @@ function Option({ option, selected, onChoose }) {
       {/* Billedet foran teksten, fx en plakat – eller en tom boks, hvis billedet mangler */}
       {option.image !== undefined &&
         (option.image ? (
-          <img src={option.image} alt="" className={styles.image} />
+          <Image src={option.image} alt="" width={40} height={60} className={styles.image} />
         ) : (
           <span className={styles.image} aria-hidden="true" />
         ))}
