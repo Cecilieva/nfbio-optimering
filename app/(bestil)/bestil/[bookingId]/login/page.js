@@ -71,7 +71,7 @@ export default async function BookingLoginPage({ params, searchParams }) {
     // og man scroller kun inde i kortet til højre
     <main id="indhold" className={styles.page} data-fit-screen={mode === "signup" || undefined}>
       {/* Fra gæst eller opret profil fører "Tilbage" kun ét skridt tilbage: til "Har du en profil?" */}
-      <StepHeader step={3} title="Dine oplysninger" backHref={mode === "login" ? seatsHref : here} />
+      <StepHeader step={2} title="Dine oplysninger" backHref={mode === "login" ? seatsHref : here} />
 
       {/* "Din ordre" og log ind / gæst ved siden af hinanden - under hinanden på mobil */}
       <div className={styles.columns}>
