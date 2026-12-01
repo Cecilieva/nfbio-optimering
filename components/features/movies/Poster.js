@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import PosterPlaceholder from "./PosterPlaceholder";
 
@@ -9,7 +10,20 @@ import PosterPlaceholder from "./PosterPlaceholder";
 //   title       - filmens titel
 //   className   - ekstra CSS-klasse
 //   placeholder - false = vis ingenting i stedet (standard: true)
-export default function Poster({ src, title, className, placeholder = true }) {
+//   sizes       - hvor bred plakaten vises, så browseren henter den rigtige størrelse.
+//                 Standard: halv skærm på mobil (to pr. række), ellers højst 320px (kortene på /film er 220-320px)
+//   priority    - true = hent billedet med det samme (kun til plakater, man ser uden at scrolle)
+//
+// <Image> fra Next.js komprimerer billedet, laver det i flere størrelser og venter med at hente det,
+// til det er tæt på skærmen. TMDB-plakaterne er 500 × 750 (w500).
+export default function Poster({
+  src,
+  title,
+  className,
+  placeholder = true,
+  sizes = "(max-width: 48rem) 50vw, 320px",
+  priority = false,
+}) {
   const [failed, setFailed] = useState(false);
   const ref = useRef(null);
 
@@ -26,5 +40,18 @@ export default function Poster({ src, title, className, placeholder = true }) {
   }
 
   // alt="", fordi titlen står ved siden af
-  return <img ref={ref} src={src} alt="" className={className} onError={() => setFailed(true)} />;
+  // preload er Next.js 16's nye navn for "priority"
+  return (
+    <Image
+      ref={ref}
+      src={src}
+      alt=""
+      width={500}
+      height={750}
+      sizes={sizes}
+      preload={priority}
+      className={className}
+      onError={() => setFailed(true)}
+    />
+  );
 }
