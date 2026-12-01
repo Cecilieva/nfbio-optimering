@@ -1,3 +1,4 @@
+import Image from "next/image";
 import BouncingBall from "./BouncingBall";
 import CaseLabel from "./CaseLabel";
 import Countdown from "@/components/features/checkout/Countdown";
@@ -37,7 +38,9 @@ export default function MovieHero({ movie, ticketsHref = "#spilletider", loggedI
           <Flashlight image={image} />
         ) : (
           <>
-            {image && <img src={image} alt="" className={styles.image} />}
+            {/* fill: billedet fylder .backdrop. preload: det er det største billede øverst på siden,
+                så det hentes med det samme (Next.js 16's nye navn for "priority") */}
+            {image && <Image src={image} alt="" fill preload sizes="100vw" className={styles.image} />}
             <div className={styles.toning} aria-hidden="true" />
             <div className={styles.beam} aria-hidden="true" />
             <div className={styles.fadeTop} aria-hidden="true" />

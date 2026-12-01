@@ -509,10 +509,16 @@ export default function HeroScroll({
                     </div>
                   ) : (
                     film.src && (
-                      <img
+                      // sizes: plakaterne er 200-250px brede (mindre på mobil, se SLOTS og MIN_POSTER_SCALE).
+                      // De vokser, når de flyver forbi kameraet, men toner samtidig ud, så den lille størrelse holder.
+                      // loading="eager": billederne skal være klar, når plakaterne toner frem efter nedtællingen
+                      <Image
                         className={styles.posterImage}
                         src={film.src}
                         alt=""
+                        fill
+                        sizes="(max-width: 48rem) 160px, 250px"
+                        loading="eager"
                         draggable={false}
                         style={{ objectPosition: film.position }}
                       />
