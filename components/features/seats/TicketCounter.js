@@ -1,28 +1,24 @@
 "use client";
 
-import Button from "@/components/ui/Button";
-import Seat from "@/components/ui/Seat";
 import { MAX_TICKETS, TICKET_TYPES, countTickets, ticketPrice } from "@/lib/ticket-types";
 import { formatPrice } from "@/lib/format";
 import styles from "./TicketCounter.module.css";
 
-// Kortet, hvor man vælger antal billetter pr. type med plus og minus.
-// Under typerne står en blå stol pr. billet, og nederst antal, pris og "Vælg sæder".
+// Billettyperne i panelet "Dine billetter": Voksen, Barn og Pensionist med plus og minus.
 //
 //   basePriceDkk - prisen for en voksenbillet (showtime.price_dkk)
 //   counts       - antal pr. type, fx { adult: 2, child: 0, senior: 0 }. Forælderen gemmer dem.
 //   onChange     - kaldes med de nye antal, når man trykker plus eller minus
-//   onContinue   - kaldes, når man trykker "Vælg sæder"
 //   freeSeats    - antal ledige pladser i salen. Man kan ikke vælge flere billetter end det (og højst MAX_TICKETS)
-export default function TicketCounter({ basePriceDkk, counts, onChange, onContinue, freeSeats = MAX_TICKETS }) {
-  const { quantity: total, totalDkk } = countTickets(counts, basePriceDkk);
+export default function TicketCounter({ basePriceDkk, counts, onChange, freeSeats = MAX_TICKETS }) {
+  const { quantity: total } = countTickets(counts, basePriceDkk);
 
   // Det højeste antal billetter: MAX_TICKETS – eller færre, hvis der ikke er flere ledige pladser
   const maxTickets = Math.min(MAX_TICKETS, freeSeats);
 
-  // Teksten under antal og pris. Er der færre ledige pladser end MAX_TICKETS, siger vi det,
+  // Er der færre ledige pladser end MAX_TICKETS, siger vi det under typerne,
   // så man forstår, hvorfor plus-knappen stopper
-  let hint = "Du vælger sæder i næste trin";
+  let hint = null;
   if (freeSeats === 0) {
     hint = "Forestillingen er udsolgt";
   } else if (freeSeats < MAX_TICKETS) {
@@ -35,7 +31,7 @@ export default function TicketCounter({ basePriceDkk, counts, onChange, onContin
   }
 
   return (
-    <div className={styles.card}>
+    <div>
       <ul className={styles.types}>
         {TICKET_TYPES.map((type) => {
           const count = counts[type.id];
@@ -77,29 +73,12 @@ export default function TicketCounter({ basePriceDkk, counts, onChange, onContin
         })}
       </ul>
 
-      {/* Én stol pr. billet - kun til pynt, tallet står nedenfor */}
-      {total > 0 && (
-        <div className={styles.seats} aria-hidden="true">
-          {Array.from({ length: total }, (_, index) => (
-            <Seat key={index} state="selected" />
-          ))}
-        </div>
+      {/* role="status": skærmlæsere hører det, hvis der kun er få pladser */}
+      {hint && (
+        <p className={styles.small} role="status">
+          {hint}
+        </p>
       )}
-
-      <div className={styles.bottom}>
-        <div className={styles.typeText}>
-          <span>
-            {total} {total === 1 ? "billet" : "billetter"} · {formatPrice(totalDkk)}
-          </span>
-          {/* role="status": skærmlæsere hører det, hvis der kun er få pladser */}
-          <span className={styles.small} role="status">
-            {hint}
-          </span>
-        </div>
-        <Button onClick={onContinue} disabled={total === 0 || total > maxTickets}>
-          Vælg sæder
-        </Button>
-      </div>
     </div>
   );
 }

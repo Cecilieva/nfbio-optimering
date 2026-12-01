@@ -1,13 +1,8 @@
-/* Panelet ved siden af salen */
+/* Panelet "Dine billetter" ved siden af salen (boksen rundt om står i SeatSelection) */
 .panel {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-medium);
-  background: var(--color-option-background);
 }
 
 /* ---------- Udsigten: lærredet set fra sædet og stolene ---------- */
@@ -140,45 +135,6 @@
 .price {
   color: var(--color-text-secondary);
   font-size: var(--font-size-x-small);
-}
-
-/* Desktop: siden kan ikke scrolles. Er skærmen for lav, bliver udsigten lavere,
-   så række, sæder, pris og "Til betaling" altid kan ses */
-@media (min-width: 64rem) { /* 1024px */
-  .view {
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-
-  /* Det er lærredet, der bliver mindre - stolene og boksene bliver hele */
-  .screen {
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-
-  .screenBox {
-    width: auto;
-    height: min(100%, var(--size-seat-view-screen-box-height));
-    aspect-ratio: var(--aspect-seat-view-screen);
-  }
-
-  .label,
-  .chairs,
-  .boxes,
-  .summary {
-    flex-shrink: 0;
-  }
-}
-
-/* Lav skærm (fx en bærbar): mindre luft i udsigten og mellem boksene */
-@media (min-width: 64rem) and (max-height: 60rem) { /* 1024px bred, under 960px høj */
-  .view {
-    gap: var(--space-4);
-  }
-
-  .box {
-    padding-block: var(--space-2);
-  }
 }
 
 :global(html[data-motion="reduce"]) .screen,

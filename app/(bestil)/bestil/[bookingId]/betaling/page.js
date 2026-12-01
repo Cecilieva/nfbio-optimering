@@ -47,7 +47,7 @@ export default async function PaymentPage({ params, searchParams }) {
     getSeatsByIds(booking.seat_ids),
   ]);
 
-  // "Vælg pladser igen" på "Tiden er udløbet" fører til "Vælg dine pladser" med de samme billetter.
+  // "Vælg pladser igen" på "Tiden er udløbet" fører til sædevalget på filmsiden med de samme billetter.
   // ?booking=… fortæller sædevalget, hvilken reservation man kommer fra
   const restartHref = `/bestil/saeder/${booking.showtime_id}?booking=${bookingId}`;
 

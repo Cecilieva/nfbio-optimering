@@ -5,17 +5,20 @@ import { useState } from "react";
 import Button from "@/components/ui/Button";
 import { formatDayKey, formatDayMonthShort, formatTime } from "@/lib/format";
 import { getSpecialShowtime, getSubtitleTags } from "@/lib/showtime-tags";
-import HallMap from "./HallMap";
+import SeatSelection from "@/components/features/seats/SeatSelection";
 import styles from "./SelectedShowtime.module.css";
 
-// Boksen "Din forestilling" under skemaet - viser det tidspunkt, man har valgt.
-//   "Se salen"       - folder salen ud (HallMap), så man kan se hvilke sæder der er taget
-//   "Vælg billetter" - går videre til sædevalget
+// "Din forestilling" under skemaet - viser det tidspunkt, man har valgt.
+// Banneret står i sin egen boks. "Se salen" folder sædevalget (SeatSelection) ud i en boks under det,
+// hvor man vælger billetter og sæder.
 // Den vises kun, når billetsalget er åbent (ellers viser ShowtimeList kortet "Billetsalg lukket").
-// hallLayout er salens sæder fra getHallLayouts(). Har vi den ikke, viser vi ikke "Se salen".
-export default function SelectedShowtime({ movie, showtime, hallLayout }) {
+//
+//   hallLayout - salens sæder fra getHallLayouts(). Har vi den ikke, viser vi ikke "Se salen"
+//   hallOpen   - om salen er foldet ud fra start (når man har klikket på en spilletid)
+//   resume / restart - ens reservation, når man kommer tilbage fra købsflowet (se SeatSelection)
+export default function SelectedShowtime({ movie, showtime, hallLayout, hallOpen: openFromStart, resume, restart }) {
   // Er salen foldet ud?
-  const [hallOpen, setHallOpen] = useState(false);
+  const [hallOpen, setHallOpen] = useState(openFromStart);
 
   // "I dag", hvis forestillingen er i dag - ellers datoen, fx "22. dec"
   const isToday = showtime.day === formatDayKey(new Date());
@@ -40,8 +43,8 @@ export default function SelectedShowtime({ movie, showtime, hallLayout }) {
   }
 
   return (
-    <section className={styles.bar} aria-label="Din forestilling">
-      <div className={styles.top}>
+    <section className={styles.selected} aria-label="Din forestilling">
+      <div className={styles.bar}>
         {/* Den lille plakat */}
         {movie.poster_url && <Image src={movie.poster_url} alt="" width={48} height={72} className={styles.poster} />}
 
@@ -74,25 +77,12 @@ export default function SelectedShowtime({ movie, showtime, hallLayout }) {
               />
             </Button>
           )}
-
-          <Button href={`/bestil/saeder/${showtime.id}`}>Vælg billetter</Button>
         </div>
       </div>
 
-      {/* Salen - kun når man har klikket "Se salen" */}
+      {/* Sædevalget - kun når salen er foldet ud */}
       {hallOpen && hallLayout && (
-        <div className={styles.hall}>
-          <HallMap
-            name={showtime.hall.name}
-            layout={hallLayout}
-            freeSeats={showtime.free_seats}
-            takenSeatIds={showtime.taken_seat_ids}
-          />
-          <div className={styles.hallText}>
-            <p className={styles.hallTitle}>Overblik over salen</p>
-            <p className={styles.hallHint}>Du vælger selv pladser i næste trin.</p>
-          </div>
-        </div>
+        <SeatSelection showtime={showtime} hallLayout={hallLayout} resume={resume} restart={restart} />
       )}
     </section>
   );

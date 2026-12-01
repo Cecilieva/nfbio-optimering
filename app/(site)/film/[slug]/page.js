@@ -3,6 +3,7 @@ import MovieDetails from "@/components/features/movie-page/MovieDetails";
 import MovieHero from "@/components/features/movie-page/MovieHero";
 import ShowtimeList from "@/components/features/showtimes/ShowtimeList";
 import { getCurrentUser } from "@/lib/auth";
+import { getBooking, isReservationActive } from "@/lib/data/bookings";
 import { getSelectedCity } from "@/lib/data/cities";
 import { getMovieBySlug } from "@/lib/data/movies";
 import { getHallLayouts } from "@/lib/data/seats";
@@ -19,9 +20,13 @@ export async function generateMetadata({ params }) {
   };
 }
 
-// Filmsiden (Figma "Filmside")
-export default async function MoviePage({ params }) {
+// Filmsiden (Figma "Filmside"). Her vælger man også forestilling, billetter og sæder (under spilletiderne).
+//
+// ?forestilling=…&booking=… kommer man med fra købsflowet ("Tilbage" og "Vælg pladser igen").
+// Så er forestillingen valgt, og sædevalget starter med ens reservation.
+export default async function MoviePage({ params, searchParams }) {
   const { slug } = await params;
+  const { forestilling, booking: bookingId } = await searchParams;
   const movie = await getMovieBySlug(slug);
 
   if (!movie) {
@@ -35,9 +40,18 @@ export default async function MoviePage({ params }) {
     redirect(`/by?next=/film/${slug}`);
   }
 
-  const [showtimes, user] = await Promise.all([getShowtimes(movie.id, city.id), getCurrentUser()]);
+  const [showtimes, user, booking] = await Promise.all([
+    getShowtimes(movie.id, city.id),
+    getCurrentUser(),
+    bookingId ? getBooking(bookingId) : null,
+  ]);
 
-  // til "Se salen"
+  // Tiden er ikke løbet ud: man fortsætter med de samme sæder og det samme ur
+  const resume = booking && isReservationActive(booking) ? booking : null;
+  // Tiden er løbet ud ("Tiden er udløbet"): samme billetter, men nye pladser
+  const restart = booking && !resume ? booking : null;
+
+  // Salene til sædevalget under "Din forestilling"
   const halls = await getHallLayouts(showtimes.map((showtime) => showtime.hall_id));
 
   return (
@@ -49,7 +63,15 @@ export default async function MoviePage({ params }) {
       <MovieDetails movie={movie} />
 
       <div className={styles.content}>
-        <ShowtimeList movie={movie} showtimes={showtimes} halls={halls} loggedIn={Boolean(user)} />
+        <ShowtimeList
+          movie={movie}
+          showtimes={showtimes}
+          halls={halls}
+          loggedIn={Boolean(user)}
+          startShowtimeId={Number(forestilling) || null}
+          resume={resume}
+          restart={restart}
+        />
       </div>
     </main>
   );
