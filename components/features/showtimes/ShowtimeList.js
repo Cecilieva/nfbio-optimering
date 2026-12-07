@@ -27,7 +27,7 @@ const DAYS_PER_WEEK = 7;
 // Aktuelle film vises fra i dag. Kommende film vises fra premieren.
 // Er billetsalget ikke åbnet endnu, står kortet "Billetsalg lukket" (SaleClosed) i stedet for skemaet.
 // Den får filmen (movie), alle filmens spilletider (showtimes), salenes layout (halls)
-// og om man er logget ind (loggedIn - til "Følg") fra filmsiden.
+// og om man er logget ind (loggedIn - til "Følg" og knappen i sædevalget) fra filmsiden.
 // Kommer man tilbage fra købsflowet, får den også forestillingen (startShowtimeId) og reservationen
 // (resume eller restart - se SeatSelection). Så er den forestilling valgt, og salen er foldet ud.
 export default function ShowtimeList({ movie, showtimes, halls, loggedIn, startShowtimeId, resume, restart }) {
@@ -280,6 +280,7 @@ export default function ShowtimeList({ movie, showtimes, halls, loggedIn, startS
             hallOpen={selected.id === selectedId}
             resume={resume?.showtime_id === selected.id ? resume : null}
             restart={restart?.showtime_id === selected.id ? restart : null}
+            loggedIn={loggedIn}
           />
         </div>
       )}

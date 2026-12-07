@@ -48,7 +48,8 @@ function warningText(loneSeats, missing) {
 //                Så starter vi med de samme sæder og billetter
 //   restart    - ens udløbne reservation, når man kommer fra "Tiden er udløbet".
 //                Så starter vi med de samme billetter, men nye pladser
-export default function SeatSelection({ showtime, hallLayout, resume, restart }) {
+//   loggedIn   - om man er logget ind. Så springes "Dine oplysninger" over, og knappen hedder "Til betaling"
+export default function SeatSelection({ showtime, hallLayout, resume, restart, loggedIn }) {
   const router = useRouter();
 
   // Ens egne reserverede sæder skal ikke vises som optaget - de er jo ens egne
@@ -182,7 +183,7 @@ export default function SeatSelection({ showtime, hallLayout, resume, restart })
         >
           {/* Først når alle billetter har et sæde, og intet sæde står alene */}
           <Button type="submit" disabled={quantity === 0 || Boolean(warning) || pending}>
-            Fortsæt
+            {loggedIn ? "Til betaling" : "Fortsæt"}
           </Button>
         </SeatView>
       </div>
