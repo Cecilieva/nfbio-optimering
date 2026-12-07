@@ -52,8 +52,16 @@ export default async function TicketPage({ params }) {
           <h2 className={styles.heading}>Rigtig god fornøjelse!</h2>
           <p className={styles.body}>{sentText}</p>
         </div>
-        {/* ?intro=0: forsiden springer nedtællingen 3-2-1 over */}
-        <Button href="/film?intro=0">Tilbage til forsiden</Button>
+        <div className={styles.actions}>
+          {/* ?intro=0: forsiden springer nedtællingen 3-2-1 over */}
+          <Button href="/film?intro=0">Tilbage til forsiden</Button>
+          {/* Kun når man er logget ind - så ligger billetten på profilen */}
+          {user && (
+            <Button href="/profile" variant="more">
+              Gå til mine billetter
+            </Button>
+          )}
+        </div>
       </TicketPrint>
     </main>
   );
