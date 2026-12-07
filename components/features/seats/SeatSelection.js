@@ -19,8 +19,9 @@ import styles from "./SeatSelection.module.css";
 const START_COUNTS = { adult: 2, child: 0, senior: 0 };
 
 // Id'erne på de bedste ledige pladser midt i salen (se findBestSeats i lib/seat-rules.js)
-function bestSeatIds(rows, quantity) {
-  return findBestSeats(rows, quantity).map((seat) => seat.id);
+// keepIds: de sæder, man allerede har valgt - dem beholder vi, hvis det kan lade sig gøre
+function bestSeatIds(rows, quantity, keepIds) {
+  return findBestSeats(rows, quantity, keepIds).map((seat) => seat.id);
 }
 
 // Advarslen i panelet: et sæde står alene, eller der mangler pladser. Ellers null
@@ -90,10 +91,19 @@ export default function SeatSelection({ showtime, hallLayout, resume, restart })
   const loneSeats = findLoneSeats(rows, selectedIds, quantity);
   const warning = warningText(loneSeats, quantity - selectedIds.length);
 
-  // Nyt antal: har man allerede valgt for mange sæder, beholder vi kun de første
+  // Nyt antal: har man valgt for mange sæder, beholder vi kun de første.
+  // Har man valgt for få, får man selv de nye sæder - helst ved siden af dem, man har
   function changeCounts(newCounts) {
+    const newQuantity = countTickets(newCounts, showtime.price_dkk).quantity;
     setCounts(newCounts);
-    setSelectedIds((ids) => ids.slice(0, countTickets(newCounts, showtime.price_dkk).quantity));
+    setSelectedIds((ids) => {
+      if (newQuantity <= ids.length) {
+        return ids.slice(0, newQuantity);
+      }
+      const best = bestSeatIds(rows, newQuantity, ids);
+      // Kan vi ikke finde nok, beholder vi bare dem, man har
+      return best.length === newQuantity ? best : ids;
+    });
   }
 
   // Klik på et valgt sæde fravælger det. Klik på et ledigt sæde vælger det -
