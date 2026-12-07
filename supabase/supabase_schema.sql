@@ -811,3 +811,143 @@ select cron.schedule(
   '* * * * *',
   $$delete from public.bookings where status = 'reserved' and reserved_until < now()$$
 );
+
+
+-- Testdata: "Udsolgt" og "Få pladser" på spilletiderne.
+-- Sletter først alle gamle testkøb (guest_email = 'testsalg@example.com' - sæderne slettes med),
+-- og laver så nye, betalte testkøb til forestillingerne de næste 30 dage:
+--   ca. 10 % bliver udsolgt (rød), ca. 20 % får få pladser (gul, 9-18 % ledige), resten er 10-59 % solgt (grøn).
+-- Testsalget følger samme regel som sædevalget (lib/seat-rules.js): grupper på 1-6 personer sidder samlet,
+-- og der efterlades aldrig ét ledigt sæde alene. Midterrækkerne fyldes først.
+-- Kør scriptet igen, når datoerne er gået forbi. Jeres egne køb røres ikke - testsalget fylder op omkring dem.
+do $$
+declare
+  st          record;
+  seg         record;
+  v_ids       bigint[];   -- sæderne i ét stykke (ledige sæder side om side i samme række)
+  v_chosen    bigint[];   -- de sæder, testsalget køber til forestillingen
+  v_total     int;
+  v_want      int;        -- hvor mange sæder der mangler at blive solgt
+  v_roll      int;
+  v_share     numeric;
+  v_gapchance numeric;    -- chancen for et mellemrum mellem grupperne
+  v_center    numeric;
+  v_len       int;
+  v_pos       int;
+  v_group     int;
+  v_gap       int;
+  v_booking   uuid;
+begin
+  -- 1. Slet de gamle testkøb
+  delete from bookings where guest_email = 'testsalg@example.com';
+
+  -- 2. Hver forestilling de næste 30 dage
+  for st in
+    select s.id, s.hall_id, s.price_dkk
+    from showtimes s
+    where s.starts_at > now()
+      and s.starts_at < now() + interval '30 days'
+  loop
+    -- roll (0-99) bestemmer, hvor fuld salen bliver
+    v_roll := abs(hashtext('fill-' || st.id)) % 100;
+    v_share := case
+                 when v_roll < 10 then 1.0                           -- udsolgt
+                 when v_roll < 30 then 0.82 + (v_roll % 10) / 100.0  -- få pladser
+                 else 0.10 + (v_roll % 50) / 100.0                   -- ledige pladser
+               end;
+
+    select count(*), (min(row_number) + max(row_number)) / 2.0
+      into v_total, v_center
+      from seats where hall_id = st.hall_id;
+
+    v_want := ceil(v_total * v_share)::int
+            - (select count(*) from booking_seats where showtime_id = st.id)::int;
+    v_chosen := '{}';
+
+    if v_roll < 10 then
+      -- Udsolgt: alle ledige sæder
+      select coalesce(array_agg(se.id), '{}') into v_chosen
+      from seats se
+      where se.hall_id = st.hall_id
+        and not exists (select 1 from booking_seats bs where bs.showtime_id = st.id and bs.seat_id = se.id);
+    else
+      -- Runde 1 med mellemrum mellem grupperne, runde 2 fylder op uden mellemrum
+      for v_pass in 1..2 loop
+        exit when v_want <= 0;
+        v_gapchance := case when v_pass = 1 then 1 - v_share else 0 end;
+
+        -- Stykkerne af ledige sæder, midterrækkerne først (med lidt tilfældighed)
+        for seg in
+          select array_agg(x.id order by x.col) as ids
+          from (
+            select se.id, se.row_number as r, se.col,
+                   se.col - row_number() over (partition by se.row_number order by se.col) as grp
+            from seats se
+            where se.hall_id = st.hall_id
+              and not (se.id = any (v_chosen))
+              and not exists (select 1 from booking_seats bs where bs.showtime_id = st.id and bs.seat_id = se.id)
+          ) x
+          group by x.r, x.grp
+          order by abs(x.r - v_center) + random() * 3
+        loop
+          exit when v_want <= 0;
+          v_ids := seg.ids;
+          v_len := array_length(v_ids, 1);
+
+          -- Ledige sæder før den første gruppe: 0 eller mindst 2
+          v_pos := 0;
+          if random() < v_gapchance then
+            v_pos := 2 + floor(random() * 3)::int;
+          end if;
+          if v_len - v_pos = 1 then
+            v_pos := v_len;
+          end if;
+
+          while v_pos < v_len and v_want > 0 loop
+            -- En gruppe på 1-6 personer (oftest 2)
+            v_group := (array[1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6])[1 + floor(random() * 11)::int];
+            v_group := least(v_group, v_want, v_len - v_pos);
+
+            -- Ville der blive ét sæde tilbage i stykket? Så gør gruppen én mindre eller én større
+            if v_len - v_pos - v_group = 1 then
+              if v_group >= 2 then
+                v_group := v_group - 1;
+              elsif v_want >= 2 then
+                v_group := 2;
+              else
+                exit;
+              end if;
+            end if;
+
+            v_chosen := v_chosen || v_ids[v_pos + 1 : v_pos + v_group];
+            v_want := v_want - v_group;
+            v_pos := v_pos + v_group;
+
+            -- Mellemrum til næste gruppe: 0 eller mindst 2 (og aldrig så der bliver ét sæde tilbage)
+            if random() < v_gapchance then
+              v_gap := 2 + floor(random() * 3)::int;
+              if v_len - v_pos - v_gap = 1 then
+                v_gap := v_gap + 1;
+              end if;
+              v_pos := v_pos + v_gap;
+            end if;
+          end loop;
+        end loop;
+      end loop;
+    end if;
+
+    -- 3. Ét betalt testkøb pr. forestilling med alle sæderne
+    if coalesce(array_length(v_chosen, 1), 0) > 0 then
+      v_booking := gen_random_uuid();
+
+      insert into bookings (id, showtime_id, guest_email, guest_name, status, reserved_until,
+                            payment_method, total_dkk, ticket_code)
+      values (v_booking, st.id, 'testsalg@example.com', 'Testsalg', 'paid', now(),
+              'mobilepay', st.price_dkk * array_length(v_chosen, 1),
+              'TEST-' || upper(substr(md5(v_booking::text), 1, 12)));
+
+      insert into booking_seats (booking_id, showtime_id, seat_id)
+      select v_booking, st.id, unnest(v_chosen);
+    end if;
+  end loop;
+end $$;
