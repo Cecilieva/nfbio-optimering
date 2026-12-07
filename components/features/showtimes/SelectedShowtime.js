@@ -16,7 +16,8 @@ import styles from "./SelectedShowtime.module.css";
 //   hallLayout - salens sæder fra getHallLayouts(). Har vi den ikke, viser vi ikke "Se salen"
 //   hallOpen   - om salen er foldet ud fra start (når man har klikket på en spilletid)
 //   resume / restart - ens reservation, når man kommer tilbage fra købsflowet (se SeatSelection)
-export default function SelectedShowtime({ movie, showtime, hallLayout, hallOpen: openFromStart, resume, restart }) {
+//   loggedIn   - om man er logget ind (bestemmer teksten på knappen i SeatSelection)
+export default function SelectedShowtime({ movie, showtime, hallLayout, hallOpen: openFromStart, resume, restart, loggedIn }) {
   // Er salen foldet ud?
   const [hallOpen, setHallOpen] = useState(openFromStart);
 
@@ -82,7 +83,13 @@ export default function SelectedShowtime({ movie, showtime, hallLayout, hallOpen
 
       {/* Sædevalget - kun når salen er foldet ud */}
       {hallOpen && hallLayout && (
-        <SeatSelection showtime={showtime} hallLayout={hallLayout} resume={resume} restart={restart} />
+        <SeatSelection
+          showtime={showtime}
+          hallLayout={hallLayout}
+          resume={resume}
+          restart={restart}
+          loggedIn={loggedIn}
+        />
       )}
     </section>
   );
