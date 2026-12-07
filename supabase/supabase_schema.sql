@@ -813,15 +813,110 @@ select cron.schedule(
 );
 
 
+-- Flere aktuelle film: ny premiere og nye spilletider til de aktuelle film, hvis spilletider snart slutter.
+-- En aktuel film vises kun på /film, når den har spilletider fra i dag og frem (getNowPlaying),
+-- og spilletiderne laves for 30 dage fra premieren. Så film forsvinder, når de 30 dage er gået.
+--   1. Aktuelle film, hvis spilletider slutter inden for 20 dage, får premiere 0-9 dage før i dag.
+--   2. De får spilletider fra nu og til 30 dage efter den nye premiere, i alle biografer:
+--      kl. 17.00 (2D), 19.30 (4DX) og 21.45 (2D, 3D eller 70MM), skubbet 5 min pr. film som før.
+--      Hver spilletid kommer i en sal, der er ledig på det tidspunkt (salen skifter med dag og klokkeslæt).
+--   Eksisterende spilletider og køb røres ikke. Kør testsalget (nedenfor) bagefter.
+do $$
+declare
+  m       record;
+  c       record;
+  v_day   date;
+  v_time  time;
+  v_start timestamptz;
+  v_local timestamp;
+  v_hall  bigint;
+  v_shift int;
+begin
+  -- Filmene, der skal have ny premiere
+  create temp table moved_movies on commit drop as
+  select id from movies
+  where status = 'now_playing'
+    and premiere_date is not null
+    and premiere_date + 29 < current_date + 20;
+
+  -- 1. Ny premiere: 0-9 dage før i dag (afhænger af filmens id)
+  update movies
+  set premiere_date = current_date - (id % 10)::int
+  where id in (select id from moved_movies);
+
+  -- 2. Spilletider
+  for m in
+    select mv.id, mv.slug, mv.premiere_date
+    from movies mv
+    where mv.id in (select id from moved_movies)
+  loop
+    for c in select id from cinemas loop
+      for v_day in
+        select generate_series(greatest(m.premiere_date, current_date), m.premiere_date + 29, interval '1 day')::date
+      loop
+        foreach v_time in array array[time '17:00', time '19:30', time '21:45'] loop
+          v_local := (v_day + v_time) + (m.id / 4) * interval '5 minutes';
+          v_start := v_local at time zone 'Europe/Copenhagen';
+
+          continue when v_start <= now();
+
+          -- Har filmen allerede en spilletid i biografen på det tidspunkt? Så springes den over
+          continue when exists (
+            select 1 from showtimes s join halls h on h.id = s.hall_id
+            where s.movie_id = m.id and h.cinema_id = c.id and s.starts_at = v_start
+          );
+
+          -- Den første ledige sal. Rækkefølgen skifter med dag og klokkeslæt, så filmen ikke altid går i samme sal
+          v_shift := extract(doy from v_local)::int + extract(hour from v_local)::int;
+          select h.id into v_hall
+          from (
+            select id,
+                   row_number() over (order by id) - 1 as idx,
+                   count(*) over () as n
+            from halls where cinema_id = c.id
+          ) h
+          where not exists (select 1 from showtimes s where s.hall_id = h.id and s.starts_at = v_start)
+          order by ((h.idx - v_shift) % h.n + h.n) % h.n
+          limit 1;
+
+          continue when v_hall is null;   -- alle sale er optaget
+
+          insert into showtimes (movie_id, hall_id, starts_at, format, price_dkk)
+          values (
+            m.id, v_hall, v_start,
+            case
+              when v_time = time '19:30' then '4DX'
+              when v_time = time '21:45' and m.slug in ('0-0', 'katten-med-hatten', 'den-store-diamantjagt') then '3D'
+              when v_time = time '21:45' and m.slug in ('sunrise-on-the-reaping', 'rose') then '70MM'
+              else '2D'
+            end,
+            case
+              when v_time = time '19:30' then 175
+              when v_time = time '21:45' and m.slug in ('0-0', 'katten-med-hatten', 'den-store-diamantjagt') then 155
+              when v_time = time '21:45' and m.slug in ('sunrise-on-the-reaping', 'rose') then 165
+              else 135
+            end
+          );
+        end loop;
+      end loop;
+    end loop;
+  end loop;
+end $$;
+
+
 -- Testdata: "Udsolgt" og "Få pladser" på spilletiderne.
--- Sletter først alle gamle testkøb (guest_email = 'testsalg@example.com' - sæderne slettes med),
--- og laver så nye, betalte testkøb til forestillingerne de næste 30 dage:
+-- Kører for nogle få dage ad gangen (fra_dag og til_dag øverst), ellers giver SQL Editor timeout.
+-- Kør det flere gange: 0-5, 5-10, 10-15 osv. (dag 0 = i dag).
+-- Sletter først de gamle testkøb (guest_email = 'testsalg@example.com' - sæderne slettes med) i de dage,
+-- og laver så nye, betalte testkøb til forestillingerne:
 --   ca. 10 % bliver udsolgt (rød), ca. 20 % får få pladser (gul, 9-18 % ledige), resten er 10-59 % solgt (grøn).
 -- Testsalget følger samme regel som sædevalget (lib/seat-rules.js): grupper på 1-6 personer sidder samlet,
 -- og der efterlades aldrig ét ledigt sæde alene. Midterrækkerne fyldes først.
 -- Kør scriptet igen, når datoerne er gået forbi. Jeres egne køb røres ikke - testsalget fylder op omkring dem.
 do $$
 declare
+  fra_dag     int := 0;   -- første dag (0 = i dag)
+  til_dag     int := 5;   -- til (men ikke med) denne dag
   st          record;
   seg         record;
   v_ids       bigint[];   -- sæderne i ét stykke (ledige sæder side om side i samme række)
@@ -838,15 +933,21 @@ declare
   v_gap       int;
   v_booking   uuid;
 begin
-  -- 1. Slet de gamle testkøb
-  delete from bookings where guest_email = 'testsalg@example.com';
+  -- 1. Slet de gamle testkøb i de dage
+  delete from bookings b
+  using showtimes s
+  where s.id = b.showtime_id
+    and b.guest_email = 'testsalg@example.com'
+    and s.starts_at >= current_date + fra_dag
+    and s.starts_at < current_date + til_dag;
 
-  -- 2. Hver forestilling de næste 30 dage
+  -- 2. Hver forestilling i de dage, der ikke er startet endnu
   for st in
     select s.id, s.hall_id, s.price_dkk
     from showtimes s
     where s.starts_at > now()
-      and s.starts_at < now() + interval '30 days'
+      and s.starts_at >= current_date + fra_dag
+      and s.starts_at < current_date + til_dag
   loop
     -- roll (0-99) bestemmer, hvor fuld salen bliver
     v_roll := abs(hashtext('fill-' || st.id)) % 100;
