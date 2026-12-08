@@ -20,13 +20,17 @@
   overflow: hidden;
 }
 
-/* Figma "Projektor – standard": lysstriben fejer hen, og billedet zoomer langsomt frem og tilbage */
 .image {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Figma "Projektor – standard": lysstriben fejer hen, og billedet zoomer langsomt frem og tilbage.
+   Ikke på Katten med Hatten (se MovieHero.js) */
+.hero[data-projector] .image {
   animation:
     projectorImageOn var(--duration-projector-on) var(--easing-out) both,
     projectorImageDrift var(--duration-projector-drift) var(--easing-in-out) var(--duration-projector-on) infinite
@@ -39,6 +43,9 @@
   inset: 0;
   background: var(--color-toning-100);
   opacity: var(--opacity-projector-on);
+}
+
+.hero[data-projector] .toning {
   animation:
     projectorToningOn var(--duration-projector-on) var(--easing-out) both,
     projectorToningDrift var(--duration-projector-drift) var(--easing-in-out) var(--duration-projector-on) infinite
@@ -171,8 +178,8 @@
   }
 }
 
-:global(html[data-motion="reduce"]) .image,
-:global(html[data-motion="reduce"]) .toning,
+:global(html[data-motion="reduce"]) .hero .image,
+:global(html[data-motion="reduce"]) .hero .toning,
 :global(html[data-motion="reduce"]) .beam,
 :global(html[data-motion="reduce"]) .details {
   animation: none;
