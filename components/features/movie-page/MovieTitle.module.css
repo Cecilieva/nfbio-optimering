@@ -183,8 +183,10 @@
    Figma "Titel – smelter": store versaler med dråber, der løber ned
    ======================================================================== */
 
-/* padding-bottom giver plads til dråberne */
+/* fit-content: canvasset og hover dækker kun teksten. padding-bottom giver plads til dråberne */
 .title[data-variant="clayface"] {
+  position: relative;
+  width: fit-content;
   padding-bottom: var(--space-movie-title-melt-drip);
   row-gap: var(--space-movie-title-melt-row);
   font-size: var(--font-size-movie-title-melt);
@@ -192,59 +194,44 @@
   text-transform: uppercase;
 }
 
-/* position: relative → dråberne placeres ud fra ordet */
 .title[data-variant="clayface"] .word {
-  position: relative;
   white-space: nowrap;
   animation: none;
 }
 
-/* --left/--width/--height kommer fra MovieTitle.js. starter 4px høj og usynlig */
-.drip {
+/* WebGL-titlen (MeltCanvas) – lidt større end titlen, så dråberne kan løbe ned under den */
+.meltCanvas {
   position: absolute;
-  top: var(--position-title-melt-drip);
-  left: var(--left);
-  width: var(--width);
-  height: var(--size-title-melt-drip-start);
-  border-radius: var(--radius-xx-small) var(--radius-xx-small) calc(var(--width) / 2) calc(var(--width) / 2);
-  background: linear-gradient(
-    to bottom,
-    var(--color-text),
-    var(--color-title-melt-drip-middle) 45%,
-    var(--color-title-melt-drip-end)
-  );
-  opacity: 0;
-  animation: drip var(--duration-title-melt) var(--delay-title-wave-start) infinite;
+  top: calc(var(--space-movie-title-melt-bleed) * -1);
+  left: calc(var(--space-movie-title-melt-bleed) * -1);
+  width: calc(100% + var(--space-movie-title-melt-bleed) * 2);
+  height: calc(100% + var(--space-movie-title-melt-bleed) + var(--space-movie-title-melt-overflow));
+  pointer-events: none;
+  /* pulsens rytme: hvor ofte og hvornår den første kommer. Læses af melt-renderer.js (ingen transition) */
+  transition-property: none;
+  transition-duration: var(--duration-title-melt-pulse), var(--delay-title-wave-start);
 }
 
-/* 0–50 % løber ned, 50–80 % hænger, 80–100 % trækker sig op igen */
-@keyframes drip {
-  0% {
-    animation-timing-function: var(--easing-title-melt-down);
-  }
-
-  50%,
-  80% {
-    height: var(--height);
-    opacity: 1;
-    filter: blur(var(--blur-title-melt-drip));
-    transform: translateY(var(--distance-title-melt-drip));
-    animation-timing-function: var(--easing-in-out);
+/* høj kontrast (Windows): HTML-teksten bliver synlig igen, så canvasset skjules */
+@media (forced-colors: active) {
+  .meltCanvas {
+    display: none;
   }
 }
 
-/* animationer slået fra: dråberne står stille, helt nede */
-:global(html[data-motion="reduce"]) .drip {
-  height: var(--height);
-  opacity: 1;
-  filter: blur(var(--blur-title-melt-drip));
-  transform: translateY(var(--distance-title-melt-drip));
-  animation: none;
+/* når shaderen har tegnet, skjules HTML-teksten kun visuelt (skærmlæsere læser den stadig) */
+.title:has(.meltCanvas[data-ready]) .word {
+  color: transparent;
 }
 
 @media (max-width: 48rem) {
   .title[data-variant="clayface"] {
     font-size: var(--font-size-movie-title-melt-compact);
+  }
+
+  /* sjældnere puls på små skærme – sparer GPU og batteri */
+  .meltCanvas {
+    transition-duration: var(--duration-title-melt-pulse-compact), var(--delay-title-wave-start);
   }
 }
 
