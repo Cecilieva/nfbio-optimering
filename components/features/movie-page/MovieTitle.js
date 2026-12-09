@@ -1,13 +1,14 @@
 import { Fragment } from "react";
 import { splitSeries } from "@/lib/format";
 import MeltCanvas from "./MeltCanvas";
+import HopPulse from "./HopPulse";
 import styles from "./MovieTitle.module.css";
 
 /**
  * Titlen øverst på filmsiden
  *
  *   standard – alle film. Figma "Titel – standard"
- *   katten   – KAMPAGNE, kun Katten med Hatten. Figma "Titel – hopper"
+ *   katten   – KAMPAGNE, kun Katten med Hatten. Figma "Titel – hopper" – hopper ved hover og 4 gange i samme rytme som Clayface (HopPulse + title-pulse.js)
  *   clayface – KAMPAGNE, kun Clayface. Figma "Titel – smelter" – smelter ved hover (WebGL, MeltCanvas)
  *
  * kolon i titlen → delen før bliver en lille overtitel
@@ -42,6 +43,7 @@ export default function MovieTitle({ title, id, variant = "standard" }) {
           </Fragment>
         ))}
         {variant === "clayface" && <MeltCanvas />}
+        {variant === "katten" && <HopPulse />}
       </h1>
     </div>
   );

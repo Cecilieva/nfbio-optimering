@@ -100,6 +100,22 @@
   }
 }
 
+/* Kampagne-titlernes rytme: hvor ofte titlen pulserer, og hvornår første gang kommer.
+   Læses af title-pulse.js (ingen transition) */
+.title[data-variant="katten"],
+.title[data-variant="clayface"] {
+  transition-property: none;
+  transition-duration: var(--duration-title-melt-pulse), var(--delay-title-wave-start);
+}
+
+/* sjældnere på små skærme – sparer GPU og batteri */
+@media (max-width: 48rem) {
+  .title[data-variant="katten"],
+  .title[data-variant="clayface"] {
+    transition-duration: var(--duration-title-melt-pulse-compact), var(--delay-title-wave-start);
+  }
+}
+
 /* ========================================================================
    KAMPAGNE: KATTEN MED HATTEN – kun til den film
    Figma "Titel – hopper": bogstaverne hopper, drejer og skifter farve
@@ -121,39 +137,15 @@
 
 .letter {
   display: inline-block;
-  animation: letterHopLoop var(--duration-title-wave-loop) var(--easing-in-out)
-    calc(var(--delay-title-wave-start) + var(--number) * var(--delay-title-hop-letter)) infinite;
 }
 
-.title[data-variant="katten"]:hover .letter {
+/* hoppet: ved hover og når HopPulse sætter data-hop (4 gange i samme rytme som Clayface) */
+.title[data-variant="katten"]:hover .letter,
+.title[data-variant="katten"][data-hop] .letter {
   animation: letterHop var(--duration-title-hop) var(--easing-in-out) calc(var(--number) * var(--delay-title-hop-letter));
 }
 
-/* hoppet tager 900ms = de første 22,5 % af 4 sek.
-   farven holdes til 22,49 % og skifter så til mørkeblå med det samme (ingen fade) */
-@keyframes letterHopLoop {
-  0% {
-    transform: none;
-    color: var(--color);
-  }
-
-  6%,
-  14.5% {
-    transform: translateY(var(--up)) rotate(var(--turn));
-  }
-
-  22.49% {
-    color: var(--color);
-  }
-
-  22.5%,
-  100% {
-    transform: none;
-    color: var(--color-text);
-  }
-}
-
-/* samme hop én gang (hover) */
+/* ét hop: op, hænger lidt, lander - farven holdes, til bogstavet er landet */
 @keyframes letterHop {
   0%,
   100% {
@@ -167,8 +159,8 @@
   }
 }
 
-:global(html[data-motion="reduce"]) .letter,
-:global(html[data-motion="reduce"]) .title[data-variant="katten"]:hover .letter {
+:global(html[data-motion="reduce"]) .title[data-variant="katten"]:hover .letter,
+:global(html[data-motion="reduce"]) .title[data-variant="katten"][data-hop] .letter {
   animation: none;
 }
 
@@ -207,9 +199,6 @@
   width: calc(100% + var(--space-movie-title-melt-bleed) * 2);
   height: calc(100% + var(--space-movie-title-melt-bleed) + var(--space-movie-title-melt-overflow));
   pointer-events: none;
-  /* pulsens rytme: hvor ofte og hvornår den første kommer. Læses af melt-renderer.js (ingen transition) */
-  transition-property: none;
-  transition-duration: var(--duration-title-melt-pulse), var(--delay-title-wave-start);
 }
 
 /* høj kontrast (Windows): HTML-teksten bliver synlig igen, så canvasset skjules */
@@ -227,11 +216,6 @@
 @media (max-width: 48rem) {
   .title[data-variant="clayface"] {
     font-size: var(--font-size-movie-title-melt-compact);
-  }
-
-  /* sjældnere puls på små skærme – sparer GPU og batteri */
-  .meltCanvas {
-    transition-duration: var(--duration-title-melt-pulse-compact), var(--delay-title-wave-start);
   }
 }
 
