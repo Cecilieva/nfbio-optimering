@@ -527,7 +527,7 @@
   --duration-movie-hero-title: 900ms;
   --delay-movie-hero-title: 400ms;
   --delay-movie-hero-details: 800ms; /* Fakta og knapper kommer til sidst */
-  --duration-title-wave-loop: 4s; /* Bølgen i titlen går hvert 4. sekund (ét ord bevæger sig i 450ms af dem) */
+  --duration-title-wave-loop: 4s; /* Bølgen i titlen går hvert 4. sekund (ét ord bevæger sig i 450ms af dem). Også Kattens hop */
   --duration-title-wave-hop: 450ms; /* Ét hop i bølgen - bruges, når man holder musen over titlen */
   --delay-title-wave: 150ms; /* Tid mellem ordene i bølgen */
   --delay-title-wave-start: calc(var(--delay-movie-hero-title) + var(--duration-movie-hero-title)); /* Når titlen er gledet på plads */
@@ -616,20 +616,16 @@
   /* titlen: figma 245.7px, her 208px (8 × 26) så CLAYFACE passer i kolonne 2-11.
      14,45vw ≈ 208px ved 1440px -> mindre på smalle skærme */
   --font-size-movie-title-melt: min(13rem, 14.45vw);
-  /* dråberne - i em, så de følger titlen (figma px ÷ 245.697) */
-  --position-title-melt-drip: 0.64714em; /* Fast: dråben starter 159px nede … */
-  --size-title-melt-drip-start: 0.01628em; /* … og er 4px høj */
-  --distance-title-melt-drip: 0.01814em; /* Smelter: dråben er rykket 4.457px ned (til 163.457px) */
-  --blur-title-melt-drip: 0.00509em; /* Smelter: let sløret (Layer blur 1.25px) */
-  --color-title-melt-drip-middle: color-mix(in srgb, var(--color-text) 95%, transparent); /* Dråbens gradient: text/Primær … 95 % ved 45 % … */
-  --color-title-melt-drip-end: color-mix(in srgb, var(--color-text) 0%, transparent); /* … og gennemsigtig forneden */
-  --space-movie-title-melt-drip: 0.4em; /* plads til dråberne - halv længde, ellers sidder titlen for højt */
+  /* dråberne - i em, så de følger titlen */
+  --space-movie-title-melt-drip: 0.4em; /* plads under titlen til dråberne (resten løber ned bag infobaren) */
+  --space-movie-title-melt-bleed: 0.1em; /* WebGL-canvasset går lidt ud over titlen, så varmebølgen ikke klippes */
+  --space-movie-title-melt-overflow: 0.5em; /* … og længere ned, så de lange dråber kan ses */
   --space-movie-title-melt-row: 0.1em; /* hvis en lang titel går over 2 linjer */
   --font-size-movie-title-melt-compact: 4rem; /* 64px (8 × 8) på tablet og mobil */
   --font-size-movie-title-melt-narrow: min(var(--font-size-movie-title-melt-compact), 16vw); /* smalle telefoner: CLAYFACE er 5,5 × skriftstørrelsen bred, så den skal kunne krympe */
   --line-height-movie-title-melt: 0.8;
-  --duration-title-melt: 7s; /* ned 3,5 s -> hænger 2,1 s -> op 1,4 s */
-  --easing-title-melt-down: cubic-bezier(0.45, 0, 0.2, 1); /* dråberne: langsom start, blødt stop */
+  --duration-title-melt-pulse: 8s; /* Pulsen starter hvert 8. sekund: ca. 3,5 s smeltning og så ro */
+  --duration-title-melt-pulse-compact: calc(var(--duration-title-melt-pulse) * 1.5); /* Hvert 12. sekund på tablet og mobil */
   --size-flashlight: 40cqw; /* lyskeglen: 576px ved 1440px = 40 % af heroens bredde (i Figma 480px – gjort større) */
   --size-flashlight-compact: 70cqw; /* små telefoner: 70 % af heroens bredde, så lyskeglen er til at se */
   --size-rec-dot: 0.625rem; /* 10px - den røde prik ved "REC" */
