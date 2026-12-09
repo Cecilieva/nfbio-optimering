@@ -1,4 +1,5 @@
 import { Mesh, Program, Renderer, Texture, Triangle } from "ogl";
+import { startTitlePulse } from "./title-pulse";
 
 // KAMPAGNE: CLAYFACE – den smeltende titel som WebGL-shader (OGL).
 // Filen hentes først med import() fra MeltCanvas, så OGL og shaderen kun indlæses på Clayface.
@@ -118,13 +119,7 @@ const MELT_IN = 0.9; // sek. – smelter langsomt
 const MELT_OUT = 0.6; // sek. – trækker sig lidt hurtigere tilbage
 const PULSE_MELT = 1; // pulsen smelter helt ned, ligesom hover
 const PULSE_HOLD = 1300; // ms fra pulsen starter, til den vender (når ca. 90 % ned)
-const PULSE_COUNT = 4; // pulsen kører 4 gange og stopper så (hover virker stadig)
 const PULSE_SPEED = 0.6; // sek. – pulsens tempo (hover er tungere)
-
-// "4s, 1.3s" → [4, 1.3]
-function toSeconds(list) {
-  return list.split(",").map((v) => parseFloat(v) * (v.trim().endsWith("ms") ? 0.001 : 1));
-}
 
 /**
  * Starter den smeltende titel på canvas. title er <h1>, hvis ord-spans tegnes.
@@ -174,9 +169,7 @@ export function createMelt(canvas, title) {
   let destroyed = false;
   let hovering = false;
   let pulsing = false; // pulsen har sit eget, hurtigere tempo
-  let visible = true;
   let holdTimer = 0;
-  let loopTimer = 0;
 
   function render() {
     program.uniforms.uMelt.value = melt;
@@ -285,31 +278,12 @@ export function createMelt(canvas, title) {
     start(0);
   };
 
-  // Pulsen viser, at titlen kan smelte – rytmen står i tokens (CSS'en)
-  let pulses = 0;
-  function pulse() {
-    if (hovering || !visible) return;
-    pulses += 1;
+  // Pulsen viser, at titlen kan smelte – samme rytme som Katten med Hatten (title-pulse.js)
+  const stopPulse = startTitlePulse(title, () => {
     pulsing = true;
     start(PULSE_MELT);
     holdTimer = setTimeout(() => !hovering && start(0), PULSE_HOLD);
-  }
-  // rytmen læses hver gang, så den følger skærmen (sjældnere på små skærme – se CSS'en)
-  const rhythm = () => toSeconds(getComputedStyle(canvas).transitionDuration);
-  function loop() {
-    pulse();
-    if (pulses >= PULSE_COUNT) return;
-    loopTimer = setTimeout(loop, rhythm()[0] * 1000);
-  }
-  const firstTimer = setTimeout(loop, rhythm()[1] * 1000);
-  // kun puls, når mindst halvdelen af titlen kan ses
-  const inView = new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.intersectionRatio >= 0.5;
-    },
-    { threshold: [0, 0.5] }
-  );
-  inView.observe(title);
+  });
   // mister browseren WebGL, vises HTML-titlen igen
   const onLost = () => {
     cancelAnimationFrame(frame);
@@ -326,10 +300,8 @@ export function createMelt(canvas, title) {
   return function destroy() {
     destroyed = true;
     cancelAnimationFrame(frame);
-    clearTimeout(firstTimer);
+    stopPulse();
     clearTimeout(holdTimer);
-    clearTimeout(loopTimer);
-    inView.disconnect();
     observer.disconnect();
     title.removeEventListener("pointerenter", onEnter);
     title.removeEventListener("pointerleave", onLeave);
