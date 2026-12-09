@@ -77,9 +77,16 @@
   cursor: pointer;
 }
 
+/* Ikonerne og logoet får headerens tekstfarve (knapper og links har ellers deres egen farve) */
+.iconButton,
+.logo {
+  color: inherit;
+}
+
+/* Blå ved hover - samme farve som footerens links */
 .iconButton:hover,
 .logo:hover {
-  opacity: var(--opacity-hover);
+  color: var(--color-accent);
 }
 
 /* Synlig ramme, når man navigerer med tastaturet */

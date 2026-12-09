@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import LinkLoader from "@/components/features/loading/LinkLoader";
+import { Logo, ProfileIcon } from "./HeaderIcons";
 import { getSearchCinemas } from "@/lib/data/cinemas";
 import { getCities, getSelectedCity } from "@/lib/data/cities";
 import { getSearchMovies } from "@/lib/data/movies";
@@ -46,8 +46,7 @@ export default async function Header({ variant = "full" }) {
   // Logoet bruges i begge udgaver
   const logo = (
     <Link href={logoLink} className={styles.logo} aria-label="Nordisk Film Biografer – forside">
-      {/* alt="", fordi linket har en aria-label. 56px højt */}
-      <Image src="/logo.svg" alt="" width={74} height={56} priority />
+      <Logo />
       <LinkLoader />
     </Link>
   );
@@ -85,7 +84,7 @@ export default async function Header({ variant = "full" }) {
           </li>
           <li>
             <Link href="/profile" className={styles.iconButton} aria-label="Profil">
-              <Image src="/icons/profile.svg" alt="" width={24} height={24} />
+              <ProfileIcon />
               <LinkLoader />
             </Link>
           </li>

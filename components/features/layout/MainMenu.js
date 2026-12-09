@@ -2,6 +2,7 @@ import Link from "next/link";
 import LinkLoader from "@/components/features/loading/LinkLoader";
 import Button from "@/components/ui/Button";
 import SidePanel, { SidePanelHeading, SidePanelItem } from "./SidePanel";
+import { MenuIcon } from "./HeaderIcons";
 import styles from "./MainMenu.module.css";
 
 // Linkene i menuen. Når de står i en liste, kan vi tilføje eller fjerne
@@ -28,7 +29,7 @@ export default function MainMenu({ triggerClassName }) {
     <SidePanel
       label="Menu"
       triggerLabel="Menu"
-      triggerIcon="/icons/menu.svg"
+      triggerIcon={<MenuIcon />}
       triggerClassName={triggerClassName}
     >
       {/* Panelet lukker selv, når man klikker på et af linkene */}

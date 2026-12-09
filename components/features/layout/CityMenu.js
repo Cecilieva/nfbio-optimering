@@ -1,6 +1,7 @@
 import FormLoader from "@/components/features/loading/FormLoader";
 import { selectCity } from "@/lib/actions/city";
 import SidePanel, { SidePanelHeading, SidePanelItem } from "./SidePanel";
+import { LocationIcon } from "./HeaderIcons";
 import styles from "./CityMenu.module.css";
 
 /**
@@ -20,7 +21,7 @@ export default function CityMenu({ cities, city, triggerClassName }) {
     <SidePanel
       label="Vælg by"
       triggerLabel={city ? `By: ${city.name}. Skift by` : "Vælg by"}
-      triggerIcon="/icons/location.svg"
+      triggerIcon={<LocationIcon />}
       triggerClassName={triggerClassName}
       side="right" // Kommer ind fra højre, hvor lokations-ikonet sidder
     >
