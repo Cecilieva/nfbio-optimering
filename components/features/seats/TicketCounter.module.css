@@ -50,7 +50,8 @@
   border: 0;
   border-radius: var(--radius-small);
   background: var(--color-accent-secondary);
-  color: var(--color-text);
+  /* lys på den blå knap i alle modes - også i familie, hvor teksten ellers er mørk */
+  color: var(--color-button-primary-text);
   font-family: var(--font-family-body);
   font-size: var(--font-size-small);
   cursor: pointer;
@@ -69,6 +70,8 @@
 /* Minus ved 0 (og plus, når man har nået det højeste antal) */
 .stepperButton:disabled {
   background: var(--color-option-background-active);
+  /* knappen er lys her, så tegnet følger teksten (mørkt i familie) */
+  color: var(--color-text);
   opacity: var(--opacity-stepper-disabled);
   cursor: not-allowed;
 }

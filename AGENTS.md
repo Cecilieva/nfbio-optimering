@@ -76,7 +76,7 @@ lib/
   ticket-types.js         Billettyperne (Voksen, Barn, Pensionist) og deres priser
   showtime-tags.js        Særforestillingerne (fx Babybio) og deres forklaringer, og teksten på tids-knapperne (fra showtimes.tags)
   safe-path.js            Validerer ?next=
-  seat-rules.js           Sædevalget: et ledigt sæde må ikke efterlades alene (findLoneSeats) og de bedste pladser midt i salen (findBestSeats)
+  seat-rules.js           Sædevalget: et ledigt sæde må ikke efterlades alene (findLoneSeats) de bedste pladser midt i salen (findBestSeats) og at flytte gruppen hen til et klikket sæde (findSeatsAround)
   use-submit-once.js      useSubmitOnce: stopper dobbeltklik, så en formular i købsflowet ikke sendes to gange
   motion.js               Animationer til eller fra (data-motion på <html>, ud fra styresystemet) - se "Tilgængelighed" nedenfor
 supabase/supabase_schema.sql
@@ -111,7 +111,7 @@ Sæder har `row_number` og `seat_number` (begge tal), og `col` (kolonnen i salen
 
 Man må ikke efterlade et ledigt sæde alene (optaget sæde, gang eller væg på begge sider), medmindre det er den eneste mulighed - fx 3 personer, der vil sidde samlet, og der er kun 4 ledige sæder ved siden af hinanden, eller når salen er næsten udsolgt. Reglen står i `lib/seat-rules.js` og tjekkes både i SeatSelection og i `reserveSeats`. På siden får sædet, der står alene, en gul kant (`--color-status-warning`, samme farve som "Få pladser"), og panelet viser en advarsel som tekst, fx "Række 4, sæde 5 står alene. Ryk jeres pladser, så den ikke står tom." eller "Vælg 1 plads mere i salen.". "Fortsæt" er slået fra, indtil antal sæder = antal billetter, og intet sæde står alene.
 
-Når sædevalget åbner, får man automatisk tildelt pladser så tæt på midten af salen som muligt (`findBestSeats` i samme fil). Man kan frit ændre dem: et klik på et ledigt sæde bytter med det sæde, der blev valgt først.
+Når sædevalget åbner, eller man ændrer antal billetter, får man automatisk tildelt pladser så tæt på midten af salen som muligt (`findBestSeats` i samme fil). Er der ikke plads i én række, deles gruppen op i flere blokke - helst lige bag hinanden og uden et sæde alene. Man kan frit ændre pladserne: et klik på et ledigt sæde flytter hele gruppen derhen (`findSeatsAround`). Fravælger man først et sæde, kommer det næste klik kun med det ene sæde, så man kan sidde hver for sig. Står alle billetter på 0, giver et klik på et sæde 1 voksen-billet. Man kan højst købe 9 billetter (`MAX_TICKETS`). Under lærredet i panelet står de valgte sæder i den form, de sidder i salen.
 
 ## Pladsholdere
 

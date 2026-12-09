@@ -23,6 +23,21 @@ function seatPosition(seats, rows) {
   return { depth, side };
 }
 
+// Stolene under lærredet: de valgte sæder i den form, de sidder i salen (forreste række øverst).
+// Giver hvor mange kolonner der skal være plads til, og hver stols kolonne og række (fra 1).
+// Sæder, man ikke har valgt, og gange bliver til tomme felter
+function chairLayout(seats) {
+  if (seats.length === 0) {
+    return { columns: 1, chairs: [] };
+  }
+  const firstColumn = Math.min(...seats.map((seat) => seat.col));
+  const firstRow = Math.min(...seats.map((seat) => seat.row_number));
+  return {
+    columns: Math.max(...seats.map((seat) => seat.col)) - firstColumn + 1,
+    chairs: seats.map((seat) => ({ id: seat.id, column: seat.col - firstColumn + 1, row: seat.row_number - firstRow + 1 })),
+  };
+}
+
 // Panelet "Dine billetter" ved siden af salen: hvordan lærredet ser ud fra de valgte sæder,
 // billettyperne, række og sæder, en evt. advarsel, antal billetter, prisen og knappen videre.
 // Hver gang man vælger sæder, glider lærredet på plads og drejer sig til den vinkel,
@@ -38,8 +53,7 @@ function seatPosition(seats, rows) {
 export default function SeatView({ seats, rows, quantity, totalDkk, tickets, message, children }) {
   const parts = formatSeatParts(seats);
 
-  // Én stol pr. billet: de valgte er blå, resten er ledige
-  const chairs = Array.from({ length: quantity }, (_, index) => index < seats.length);
+  const layout = chairLayout(seats);
 
   // Skifter, når man vælger et andet sæde - så starter animationen forfra (se key nedenfor)
   const selectionKey = seats.map((seat) => seat.id).join("-");
@@ -62,9 +76,15 @@ export default function SeatView({ seats, rows, quantity, totalDkk, tickets, mes
             <img src="/icons/seats/screen-straight.svg" alt="" className={styles.screenImage} />
           </div>
         </div>
-        <div className={styles.chairs}>
-          {chairs.map((selected, index) => (
-            <Seat key={index} state={selected ? "selected" : "free"} />
+        {/* --chair-columns: hvor mange kolonner stolene fylder (se .chairs) */}
+        <div className={styles.chairs} style={{ "--chair-columns": layout.columns }}>
+          {layout.chairs.map((chair) => (
+            <Seat
+              key={chair.id}
+              state="selected"
+              className={styles.chair}
+              style={{ gridColumn: chair.column, gridRow: chair.row }}
+            />
           ))}
         </div>
       </div>

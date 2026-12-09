@@ -71,11 +71,21 @@
   max-width: none;
 }
 
+/* Stolene: de valgte sæder i den form, de sidder i salen (se chairLayout i SeatView.js).
+   Én kolonne pr. kolonne i salen. Er der ikke plads, bliver stolene mindre i stedet for at hoppe ned på en ny linje */
 .chairs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(var(--chair-columns), minmax(0, var(--size-icon)));
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-2);
+}
+
+/* Stolen må krympe (Seat har ellers en fast størrelse) */
+.chairs .chair {
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 /* ---------- Række og sæder ---------- */
