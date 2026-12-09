@@ -10,7 +10,7 @@ import Button from "@/components/ui/Button";
 import Overlay from "@/components/ui/Overlay";
 import { reserveSeats } from "@/lib/actions/booking";
 import { formatSeats } from "@/lib/format";
-import { findBestSeats, findLoneSeats } from "@/lib/seat-rules";
+import { findBestSeats, findLoneSeats, findSeatsAround } from "@/lib/seat-rules";
 import { countTickets, TICKET_TYPES } from "@/lib/ticket-types";
 import { useSubmitOnce } from "@/lib/use-submit-once";
 import styles from "./SeatSelection.module.css";
@@ -107,17 +107,27 @@ export default function SeatSelection({ showtime, hallLayout, resume, restart, l
     });
   }
 
-  // Klik på et valgt sæde fravælger det. Klik på et ledigt sæde vælger det -
-  // har man allerede nok, bytter det med det sæde, man valgte først
+  // Klik på et valgt sæde fravælger det. Klik på et ledigt sæde:
+  //   - mangler man pladser (fx fordi man lige har fravalgt én), kommer sædet bare med.
+  //     Sådan kan man sidde hver for sig, hvis man vil
+  //   - har man allerede alle pladserne, flytter hele gruppen derhen og sidder samlet.
+  //     Kan gruppen ikke sidde samlet der, bytter sædet med det sæde, man valgte først
+  // Står alle billetter på 0, får man automatisk 1 voksen-billet til sædet (kan ændres bagefter)
   function toggleSeat(seatId) {
+    if (quantity === 0) {
+      setCounts({ ...counts, adult: 1 });
+      setSelectedIds([seatId]);
+      return;
+    }
     setSelectedIds((ids) => {
       if (ids.includes(seatId)) {
         return ids.filter((id) => id !== seatId);
       }
-      if (ids.length >= quantity) {
-        return [...ids.slice(1), seatId];
+      if (ids.length < quantity) {
+        return [...ids, seatId];
       }
-      return [...ids, seatId];
+      const together = findSeatsAround(rows, seatId, quantity).map((seat) => seat.id);
+      return together.length === quantity ? together : [...ids.slice(1), seatId];
     });
   }
 

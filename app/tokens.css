@@ -57,6 +57,7 @@
   --palette-blue-pale: #dce6ff; /* Option button/Aktiv baggrund */
   --palette-seat-family: #8c95bb; /* Biografstole/Ledig */
   --palette-seat-soft-family: #b9c0db; /* Biografstole/Ledig sart */
+  --palette-amber: #a84f00; /* status/warning - varm orange i stedet for gul, så advarslen springer i øjnene og kan læses på den lyse baggrund (kontrast over 4.5:1) */
 
   /* KAMPAGNE: KATTEN MED HATTEN – farverne i "Titel – hopper" */
   --palette-hop-red: #e8473b;
@@ -666,6 +667,7 @@
   --color-star: var(--palette-ink); /* Stjerner/Stjerne primær */
   --color-seat-free: var(--palette-seat-family); /* Biografstole/Ledig */
   --color-seat-free-soft: var(--palette-seat-soft-family); /* Biografstole/Ledig sart */
+  --color-status-warning: var(--palette-amber); /* status/warning - fx "Få pladser" og advarslen ved sædevalget */
   /* mindre hinde, så cremen ikke bleger billedet */
   --opacity-projector-on: 0.05;
   --opacity-projector-drift: 0.1;
