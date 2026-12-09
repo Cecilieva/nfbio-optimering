@@ -58,6 +58,7 @@
   --palette-seat-family: #8c95bb; /* Biografstole/Ledig */
   --palette-seat-soft-family: #b9c0db; /* Biografstole/Ledig sart */
   --palette-amber: #a84f00; /* status/warning - varm orange i stedet for gul, så advarslen springer i øjnene og kan læses på den lyse baggrund (kontrast over 4.5:1) */
+  --palette-ochre: #856200; /* status/warning - mørk gul, kontrast over 4.5:1 på cremen */
 
   /* KAMPAGNE: KATTEN MED HATTEN – farverne i "Titel – hopper" */
   --palette-hop-red: #e8473b;
@@ -80,6 +81,8 @@
   --color-status-error: var(--palette-red); /* status/error */
   --color-status-warning: var(--palette-yellow); /* status/warning - fx "Få pladser" */
   --color-status-available: var(--palette-green); /* status/Ledighed - "Ledige pladser" */
+  --color-status-few-dot: var(--palette-yellow); /* "Få pladser"-prikken - samme gule i alle film */
+  --color-status-dot-stroke: transparent; /* Kanten om den grønne og gule prik - kun i familie */
   /* Toning: bg/Primær med gennemsigtighed (som i figma) */
   --color-toning-0: color-mix(in srgb, var(--color-background) 0%, transparent); /* Toning/0% */
   --color-toning-70: color-mix(in srgb, var(--color-background) 70%, transparent); /* Toning/70% - fx hover på filmkort */
@@ -663,7 +666,8 @@
   --color-star: var(--palette-ink); /* Stjerner/Stjerne primær */
   --color-seat-free: var(--palette-seat-family); /* Biografstole/Ledig */
   --color-seat-free-soft: var(--palette-seat-soft-family); /* Biografstole/Ledig sart */
-  --color-status-warning: var(--palette-amber); /* status/warning - fx "Få pladser" og advarslen ved sædevalget */
+  --color-status-warning: var(--palette-ochre); /* status/warning - fx "Få pladser" og advarslen ved sædevalget */
+  --color-status-dot-stroke: var(--palette-ink-muted); /* blågrå kant, så prikkerne kan ses på cremen */
   /* mindre hinde, så cremen ikke bleger billedet */
   --opacity-projector-on: 0.05;
   --opacity-projector-drift: 0.1;

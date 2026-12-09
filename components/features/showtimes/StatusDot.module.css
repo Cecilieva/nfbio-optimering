@@ -13,9 +13,16 @@
 }
 
 .dot[data-status="few"] {
-  background: var(--color-status-warning);
+  background: var(--color-status-few-dot);
 }
 
 .dot[data-status="sold_out"] {
   background: var(--color-status-error);
+}
+
+/* Grøn og gul er svære at se på den lyse baggrund i familie, så de får en blågrå kant der.
+   Kanten ligger inde i prikken, så alle prikker er lige store */
+.dot[data-status="available"],
+.dot[data-status="few"] {
+  border: var(--border-width) solid var(--color-status-dot-stroke);
 }
