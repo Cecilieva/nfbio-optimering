@@ -26,7 +26,7 @@ import { prefersReducedMotion } from "@/lib/motion";
  * @param {object} props
  * @param {string} props.label Navnet på panelet til skærmlæsere, fx "Menu"
  * @param {string} props.triggerLabel Teksten på knappen i headeren til skærmlæsere
- * @param {string} props.triggerIcon Ikonet på knappen i headeren, fx "/icons/menu.svg"
+ * @param {React.ReactNode} props.triggerIcon Ikonet på knappen i headeren, fx <MenuIcon />
  * @param {string} [props.triggerClassName] Headerens stil til knappen
  * @param {"left" | "right"} [props.side="left"] Hvilken side panelet glider ind fra
  * @param {React.ReactNode} props.children Indholdet under toppen
@@ -100,7 +100,7 @@ export default function SidePanel({
         aria-haspopup="dialog"
         onClick={open}
       >
-        <Image src={triggerIcon} alt="" width={24} height={24} />
+        {triggerIcon}
       </button>
 
       {/* Selve panelet. Det er skjult, indtil showModal() bliver kaldt. */}

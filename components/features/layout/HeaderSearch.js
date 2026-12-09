@@ -7,6 +7,7 @@ import LinkLoader from "@/components/features/loading/LinkLoader";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import TextField from "@/components/ui/TextField";
+import { SearchIcon } from "./HeaderIcons";
 import styles from "./HeaderSearch.module.css";
 
 // Så mange resultater vises højst i listen – og så mange af dem er altid biografer (hvis der er nogen, der passer),
@@ -167,7 +168,7 @@ export default function HeaderSearch({ movies, cinemas = [], className, triggerC
         aria-expanded={open}
         onClick={toggle}
       >
-        <Image src="/icons/search.svg" alt="" width={24} height={24} />
+        <SearchIcon />
       </button>
 
       {open && (
