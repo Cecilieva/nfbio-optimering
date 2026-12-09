@@ -28,16 +28,16 @@
   box-shadow: inset 0 0 0 calc(var(--border-width-active) - var(--border-width)) var(--color-option-border-active);
 }
 
-/* Udsolgt: dæmpet og kan ikke klikkes */
+/* Udsolgt: kan ikke klikkes, og teksten er dæmpet.
+   Kun teksten dæmpes - ikke hele knappen - så den røde prik står klart */
 .button:disabled {
   border-color: var(--color-option-border);
-  opacity: var(--opacity-sold-out);
   cursor: not-allowed;
 }
 
 .button:disabled .time,
 .button:disabled .info {
-  opacity: var(--opacity-sold-out-text);
+  opacity: calc(var(--opacity-sold-out) * var(--opacity-sold-out-text)); /* 0.7 × 0.5 - lige så dæmpet som før */
 }
 
 .button:focus-visible {
