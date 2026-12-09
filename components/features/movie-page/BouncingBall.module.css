@@ -11,3 +11,8 @@
   pointer-events: none;
   will-change: transform;
 }
+
+/* Animationer slået fra: ingen bold (den ville bare ligge stille midt i billedet) */
+:global(html[data-motion="reduce"]) .ball {
+  display: none;
+}

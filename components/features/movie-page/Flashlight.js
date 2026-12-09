@@ -20,7 +20,8 @@ const AUTO_STEP_MS = 2000;
 /**
  * KAMPAGNE: CLAYFACE – kun på Clayface-filmsiden
  * Lommelygten: billedet i mørke, kun lyskeglen viser det. Figma "Lommelygte"
- * Følger musen zone for zone – ellers vandrer den selv
+ * Følger musen zone for zone – ellers vandrer den selv.
+ * Med "Reducer bevægelse" er der ingen lommelygte – hele billedet vises (CSS)
  *
  * @param {object} props
  * @param {string} props.image

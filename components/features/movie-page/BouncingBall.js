@@ -22,7 +22,7 @@ const START = { x: 0.15, y: 0.25 };
  * Den røde bold i heroen på Katten med Hatten (Figma "Lup Katten" 1816:10337).
  * Man skubber den væk med musen – jo hurtigere musen bevæger sig, jo længere ryger den.
  * Den bremser langsomt op og hopper tilbage fra kanterne, så den aldrig forlader rammen
- * (forælderen – billedlaget i MovieHero). Med "Reducer bevægelse" står den stille.
+ * (forælderen – billedlaget i MovieHero). Med "Reducer bevægelse" er der ingen bold (skjult i CSS).
  *
  * Bolden er kun pynt: aria-hidden og pointer-events: none, så den ikke tager klik fra titel og knapper.
  * Positionen sættes direkte på elementet i hver frame (ikke med state), så React ikke tegner siden 60 gange i sekundet.
@@ -34,7 +34,8 @@ export default function BouncingBall() {
   useEffect(() => {
     const ball = ballRef.current;
     const frame = ball?.parentElement;
-    if (!ball || !frame) {
+    // Reducer bevægelse: bolden er skjult, så den skal ikke bevæge sig
+    if (!ball || !frame || reduced) {
       return;
     }
 
@@ -62,16 +63,6 @@ export default function BouncingBall() {
 
     measure(true);
     draw();
-
-    // Reducer bevægelse: bolden står stille på sin startplads
-    if (reduced) {
-      const onResize = () => {
-        measure(false);
-        draw();
-      };
-      window.addEventListener("resize", onResize);
-      return () => window.removeEventListener("resize", onResize);
-    }
 
     // Musen: er den tæt på bolden, får bolden et skub væk fra musen
     function onPointerMove(event) {
