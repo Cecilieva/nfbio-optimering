@@ -27,13 +27,18 @@ const DAYS_PER_WEEK = 7;
 // Aktuelle film vises fra i dag. Kommende film vises fra premieren.
 // Er billetsalget ikke åbnet endnu, står kortet "Billetsalg lukket" (SaleClosed) i stedet for skemaet.
 // Den får filmen (movie), alle filmens spilletider (showtimes), salenes layout (halls)
-// og om man er logget ind (loggedIn - til "Følg") fra filmsiden.
-export default function ShowtimeList({ movie, showtimes, halls, loggedIn }) {
+// og om man er logget ind (loggedIn - til "Følg" og knappen i sædevalget) fra filmsiden.
+// Kommer man tilbage fra købsflowet, får den også forestillingen (startShowtimeId) og reservationen
+// (resume eller restart - se SeatSelection). Så er den forestilling valgt, og salen er foldet ud.
+export default function ShowtimeList({ movie, showtimes, halls, loggedIn, startShowtimeId, resume, restart }) {
+  // Forestillingen, man kommer tilbage til (hvis den stadig findes)
+  const startShowtime = showtimes.find((showtime) => showtime.id === startShowtimeId);
+
   // Det, brugeren har valgt på siden
-  const [cinemaId, setCinemaId] = useState(null); // valgt biograf
+  const [cinemaId, setCinemaId] = useState(startShowtime?.hall.cinema.id ?? null); // valgt biograf
   const [format, setFormat] = useState("all"); // valgt format: "all", "2D", "3D", "4DX" eller "70MM"
-  const [week, setWeek] = useState(0); // hvilken uge: 0 = første uge, 1 = næste uge
-  const [selectedId, setSelectedId] = useState(null); // det tidspunkt, man har klikket på
+  const [chosenWeek, setWeek] = useState(null); // hvilken uge: 0 = første uge, 1 = næste uge (null = ikke valgt endnu)
+  const [selectedId, setSelectedId] = useState(startShowtime?.id ?? null); // det tidspunkt, man har klikket på
   const [cinemaOpen, setCinemaOpen] = useState(false); // er biograf-listen åben?
 
   // Hver 30. sekund henter vi de ledige pladser igen,
@@ -57,6 +62,9 @@ export default function ShowtimeList({ movie, showtimes, halls, loggedIn }) {
 
   // Sidste dag er 30 dage senere
   const lastDay = addDays(firstDay, DAYS_AHEAD - 1);
+
+  // Har man ikke skiftet uge, viser vi den uge, forestillingen man kommer tilbage til, ligger i - ellers første uge
+  const week = chosenWeek ?? (startShowtime ? weekOf(firstDay, startShowtime.day) : 0);
 
   // Vi bruger kun spilletider mellem første og sidste dag
   const inPeriod = showtimes.filter((showtime) => showtime.day >= firstDay && showtime.day <= lastDay);
@@ -259,10 +267,31 @@ export default function ShowtimeList({ movie, showtimes, halls, loggedIn }) {
         ))}
       </div>
 
-      {/* 4. "Din forestilling" - vises kun, når der er valgt et tidspunkt */}
-      {selected && <SelectedShowtime movie={movie} showtime={selected} hallLayout={halls[selected.hall_id]} />}
+      {/* 4. "Din forestilling" - vises kun, når der er valgt et tidspunkt.
+          Salen er lukket, indtil man selv klikker på en spilletid.
+          key: et nyt tidspunkt (eller et klik på det, der var valgt af sig selv) starter forfra */}
+      {selected && (
+        <div className={styles.selected}>
+          <SelectedShowtime
+            key={`${selected.id}-${selected.id === selectedId}`}
+            movie={movie}
+            showtime={selected}
+            hallLayout={halls[selected.hall_id]}
+            hallOpen={selected.id === selectedId}
+            resume={resume?.showtime_id === selected.id ? resume : null}
+            restart={restart?.showtime_id === selected.id ? restart : null}
+            loggedIn={loggedIn}
+          />
+        </div>
+      )}
     </section>
   );
+}
+
+// Hvilken uge en dag ligger i, regnet fra første dag: 0 = første uge, 1 = næste uge …
+function weekOf(firstDay, day) {
+  const days = Math.round((new Date(day) - new Date(firstDay)) / (24 * 60 * 60 * 1000));
+  return Math.max(0, Math.floor(days / DAYS_PER_WEEK));
 }
 
 // Biograferne, der viser filmen (hver biograf kun én gang)

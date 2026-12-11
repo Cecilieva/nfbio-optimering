@@ -811,3 +811,244 @@ select cron.schedule(
   '* * * * *',
   $$delete from public.bookings where status = 'reserved' and reserved_until < now()$$
 );
+
+
+-- Flere aktuelle film: ny premiere og nye spilletider til de aktuelle film, hvis spilletider snart slutter.
+-- En aktuel film vises kun på /film, når den har spilletider fra i dag og frem (getNowPlaying),
+-- og spilletiderne laves for 30 dage fra premieren. Så film forsvinder, når de 30 dage er gået.
+--   1. Aktuelle film, hvis spilletider slutter inden for 20 dage, får premiere 0-9 dage før i dag.
+--   2. De får spilletider fra nu og til 30 dage efter den nye premiere, i alle biografer:
+--      kl. 17.00 (2D), 19.30 (4DX) og 21.45 (2D, 3D eller 70MM), skubbet 5 min pr. film som før.
+--      Hver spilletid kommer i en sal, der er ledig på det tidspunkt (salen skifter med dag og klokkeslæt).
+--   Eksisterende spilletider og køb røres ikke. Kør testsalget (nedenfor) bagefter.
+do $$
+declare
+  m       record;
+  c       record;
+  v_day   date;
+  v_time  time;
+  v_start timestamptz;
+  v_local timestamp;
+  v_hall  bigint;
+  v_shift int;
+begin
+  -- Filmene, der skal have ny premiere
+  create temp table moved_movies on commit drop as
+  select id from movies
+  where status = 'now_playing'
+    and premiere_date is not null
+    and premiere_date + 29 < current_date + 20;
+
+  -- 1. Ny premiere: 0-9 dage før i dag (afhænger af filmens id)
+  update movies
+  set premiere_date = current_date - (id % 10)::int
+  where id in (select id from moved_movies);
+
+  -- 2. Spilletider
+  for m in
+    select mv.id, mv.slug, mv.premiere_date
+    from movies mv
+    where mv.id in (select id from moved_movies)
+  loop
+    for c in select id from cinemas loop
+      for v_day in
+        select generate_series(greatest(m.premiere_date, current_date), m.premiere_date + 29, interval '1 day')::date
+      loop
+        foreach v_time in array array[time '17:00', time '19:30', time '21:45'] loop
+          v_local := (v_day + v_time) + (m.id / 4) * interval '5 minutes';
+          v_start := v_local at time zone 'Europe/Copenhagen';
+
+          continue when v_start <= now();
+
+          -- Har filmen allerede en spilletid i biografen på det tidspunkt? Så springes den over
+          continue when exists (
+            select 1 from showtimes s join halls h on h.id = s.hall_id
+            where s.movie_id = m.id and h.cinema_id = c.id and s.starts_at = v_start
+          );
+
+          -- Den første ledige sal. Rækkefølgen skifter med dag og klokkeslæt, så filmen ikke altid går i samme sal
+          v_shift := extract(doy from v_local)::int + extract(hour from v_local)::int;
+          select h.id into v_hall
+          from (
+            select id,
+                   row_number() over (order by id) - 1 as idx,
+                   count(*) over () as n
+            from halls where cinema_id = c.id
+          ) h
+          where not exists (select 1 from showtimes s where s.hall_id = h.id and s.starts_at = v_start)
+          order by ((h.idx - v_shift) % h.n + h.n) % h.n
+          limit 1;
+
+          continue when v_hall is null;   -- alle sale er optaget
+
+          insert into showtimes (movie_id, hall_id, starts_at, format, price_dkk)
+          values (
+            m.id, v_hall, v_start,
+            case
+              when v_time = time '19:30' then '4DX'
+              when v_time = time '21:45' and m.slug in ('0-0', 'katten-med-hatten', 'den-store-diamantjagt') then '3D'
+              when v_time = time '21:45' and m.slug in ('sunrise-on-the-reaping', 'rose') then '70MM'
+              else '2D'
+            end,
+            case
+              when v_time = time '19:30' then 175
+              when v_time = time '21:45' and m.slug in ('0-0', 'katten-med-hatten', 'den-store-diamantjagt') then 155
+              when v_time = time '21:45' and m.slug in ('sunrise-on-the-reaping', 'rose') then 165
+              else 135
+            end
+          );
+        end loop;
+      end loop;
+    end loop;
+  end loop;
+end $$;
+
+
+-- Testdata: "Udsolgt" og "Få pladser" på spilletiderne.
+-- Kører for nogle få dage ad gangen (fra_dag og til_dag øverst), ellers giver SQL Editor timeout.
+-- Kør det flere gange: 0-5, 5-10, 10-15 osv. (dag 0 = i dag).
+-- Sletter først de gamle testkøb (guest_email = 'testsalg@example.com' - sæderne slettes med) i de dage,
+-- og laver så nye, betalte testkøb til forestillingerne:
+--   ca. 10 % bliver udsolgt (rød), ca. 20 % får få pladser (gul, 9-18 % ledige), resten er 10-59 % solgt (grøn).
+-- Testsalget følger samme regel som sædevalget (lib/seat-rules.js): grupper på 1-6 personer sidder samlet,
+-- og der efterlades aldrig ét ledigt sæde alene. Midterrækkerne fyldes først.
+-- Kør scriptet igen, når datoerne er gået forbi. Jeres egne køb røres ikke - testsalget fylder op omkring dem.
+do $$
+declare
+  fra_dag     int := 0;   -- første dag (0 = i dag)
+  til_dag     int := 5;   -- til (men ikke med) denne dag
+  st          record;
+  seg         record;
+  v_ids       bigint[];   -- sæderne i ét stykke (ledige sæder side om side i samme række)
+  v_chosen    bigint[];   -- de sæder, testsalget køber til forestillingen
+  v_total     int;
+  v_want      int;        -- hvor mange sæder der mangler at blive solgt
+  v_roll      int;
+  v_share     numeric;
+  v_gapchance numeric;    -- chancen for et mellemrum mellem grupperne
+  v_center    numeric;
+  v_len       int;
+  v_pos       int;
+  v_group     int;
+  v_gap       int;
+  v_booking   uuid;
+begin
+  -- 1. Slet de gamle testkøb i de dage
+  delete from bookings b
+  using showtimes s
+  where s.id = b.showtime_id
+    and b.guest_email = 'testsalg@example.com'
+    and s.starts_at >= current_date + fra_dag
+    and s.starts_at < current_date + til_dag;
+
+  -- 2. Hver forestilling i de dage, der ikke er startet endnu
+  for st in
+    select s.id, s.hall_id, s.price_dkk
+    from showtimes s
+    where s.starts_at > now()
+      and s.starts_at >= current_date + fra_dag
+      and s.starts_at < current_date + til_dag
+  loop
+    -- roll (0-99) bestemmer, hvor fuld salen bliver
+    v_roll := abs(hashtext('fill-' || st.id)) % 100;
+    v_share := case
+                 when v_roll < 10 then 1.0                           -- udsolgt
+                 when v_roll < 30 then 0.82 + (v_roll % 10) / 100.0  -- få pladser
+                 else 0.10 + (v_roll % 50) / 100.0                   -- ledige pladser
+               end;
+
+    select count(*), (min(row_number) + max(row_number)) / 2.0
+      into v_total, v_center
+      from seats where hall_id = st.hall_id;
+
+    v_want := ceil(v_total * v_share)::int
+            - (select count(*) from booking_seats where showtime_id = st.id)::int;
+    v_chosen := '{}';
+
+    if v_roll < 10 then
+      -- Udsolgt: alle ledige sæder
+      select coalesce(array_agg(se.id), '{}') into v_chosen
+      from seats se
+      where se.hall_id = st.hall_id
+        and not exists (select 1 from booking_seats bs where bs.showtime_id = st.id and bs.seat_id = se.id);
+    else
+      -- Runde 1 med mellemrum mellem grupperne, runde 2 fylder op uden mellemrum
+      for v_pass in 1..2 loop
+        exit when v_want <= 0;
+        v_gapchance := case when v_pass = 1 then 1 - v_share else 0 end;
+
+        -- Stykkerne af ledige sæder, midterrækkerne først (med lidt tilfældighed)
+        for seg in
+          select array_agg(x.id order by x.col) as ids
+          from (
+            select se.id, se.row_number as r, se.col,
+                   se.col - row_number() over (partition by se.row_number order by se.col) as grp
+            from seats se
+            where se.hall_id = st.hall_id
+              and not (se.id = any (v_chosen))
+              and not exists (select 1 from booking_seats bs where bs.showtime_id = st.id and bs.seat_id = se.id)
+          ) x
+          group by x.r, x.grp
+          order by abs(x.r - v_center) + random() * 3
+        loop
+          exit when v_want <= 0;
+          v_ids := seg.ids;
+          v_len := array_length(v_ids, 1);
+
+          -- Ledige sæder før den første gruppe: 0 eller mindst 2
+          v_pos := 0;
+          if random() < v_gapchance then
+            v_pos := 2 + floor(random() * 3)::int;
+          end if;
+          if v_len - v_pos = 1 then
+            v_pos := v_len;
+          end if;
+
+          while v_pos < v_len and v_want > 0 loop
+            -- En gruppe på 1-6 personer (oftest 2)
+            v_group := (array[1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6])[1 + floor(random() * 11)::int];
+            v_group := least(v_group, v_want, v_len - v_pos);
+
+            -- Ville der blive ét sæde tilbage i stykket? Så gør gruppen én mindre eller én større
+            if v_len - v_pos - v_group = 1 then
+              if v_group >= 2 then
+                v_group := v_group - 1;
+              elsif v_want >= 2 then
+                v_group := 2;
+              else
+                exit;
+              end if;
+            end if;
+
+            v_chosen := v_chosen || v_ids[v_pos + 1 : v_pos + v_group];
+            v_want := v_want - v_group;
+            v_pos := v_pos + v_group;
+
+            -- Mellemrum til næste gruppe: 0 eller mindst 2 (og aldrig så der bliver ét sæde tilbage)
+            if random() < v_gapchance then
+              v_gap := 2 + floor(random() * 3)::int;
+              if v_len - v_pos - v_gap = 1 then
+                v_gap := v_gap + 1;
+              end if;
+              v_pos := v_pos + v_gap;
+            end if;
+          end loop;
+        end loop;
+      end loop;
+    end if;
+
+    -- 3. Ét betalt testkøb pr. forestilling med alle sæderne
+    if coalesce(array_length(v_chosen, 1), 0) > 0 then
+      v_booking := gen_random_uuid();
+
+      insert into bookings (id, showtime_id, guest_email, guest_name, status, reserved_until,
+                            payment_method, total_dkk, ticket_code)
+      values (v_booking, st.id, 'testsalg@example.com', 'Testsalg', 'paid', now(),
+              'mobilepay', st.price_dkk * array_length(v_chosen, 1),
+              'TEST-' || upper(substr(md5(v_booking::text), 1, 12)));
+
+      insert into booking_seats (booking_id, showtime_id, seat_id)
+      select v_booking, st.id, unnest(v_chosen);
+    end if;
+  end loop;
+end $$;

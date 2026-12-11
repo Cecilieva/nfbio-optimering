@@ -11,7 +11,7 @@
   flex: 1;
 }
 
-/* Desktop: en side med data-fit-screen på <main> (fx sædevalget) er præcis så høj som skærmen
+/* Desktop: en side med data-fit-screen på <main> (fx Opret profil) er præcis så høj som skærmen
    og kan ikke scrolles. Er skærmen meget lav, scroller kortene inde i siden i stedet */
 @media (min-width: 64rem) { /* 1024px */
   .screen:has(main[data-fit-screen]) {

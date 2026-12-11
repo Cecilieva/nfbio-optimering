@@ -1,13 +1,15 @@
 import { Fragment } from "react";
 import { splitSeries } from "@/lib/format";
+import MeltCanvas from "./MeltCanvas";
+import HopPulse from "./HopPulse";
 import styles from "./MovieTitle.module.css";
 
 /**
  * Titlen øverst på filmsiden
  *
  *   standard – alle film. Figma "Titel – standard"
- *   katten   – KAMPAGNE, kun Katten med Hatten. Figma "Titel – hopper"
- *   clayface – KAMPAGNE, kun Clayface. Figma "Titel – smelter"
+ *   katten   – KAMPAGNE, kun Katten med Hatten. Figma "Titel – hopper" – hopper ved hover og 4 gange i samme rytme som Clayface (HopPulse + title-pulse.js)
+ *   clayface – KAMPAGNE, kun Clayface. Figma "Titel – smelter" – smelter ved hover (WebGL, MeltCanvas)
  *
  * kolon i titlen → delen før bliver en lille overtitel
  *
@@ -37,10 +39,11 @@ export default function MovieTitle({ title, id, variant = "standard" }) {
                     return <HopLetter key={number} letter={letter} number={number} />;
                   })
                 : word}
-              {variant === "clayface" && <MeltDrips letters={word.length} />}
             </span>
           </Fragment>
         ))}
+        {variant === "clayface" && <MeltCanvas />}
+        {variant === "katten" && <HopPulse />}
       </h1>
     </div>
   );
@@ -79,62 +82,4 @@ function HopLetter({ letter, number }) {
       {letter}
     </span>
   );
-}
-
-// ---------- KAMPAGNE: CLAYFACE ----------
-
-// dråberne fra Figma: [left, width, height] i px, tegnet under CLAYFACE (8 bogstaver) ved 245.697px
-const DRIPS = [
-  [47.6, 14.0, 154.91],
-  [89.67, 20.86, 78.58],
-  [118.22, 32.93, 147.62],
-  [177.74, 25.38, 158.83],
-  [228.79, 24.39, 123.51],
-  [297.95, 18.81, 205.58],
-  [346.26, 17.09, 142.26],
-  [473.33, 26.94, 227.07],
-  [587.72, 22.42, 86.09],
-  [612.45, 18.79, 209.7],
-  [701.0, 27.03, 175.35],
-  [721.45, 24.53, 114.61],
-  [870.31, 20.77, 221.28],
-  [1005.56, 14.26, 106.69],
-  [1082.04, 26.67, 205.49],
-  [1133.73, 14.3, 142.99],
-  [1158.7, 33.51, 169.2],
-  [1223.84, 16.13, 186.01],
-  [1280.35, 35.1, 130.9],
-  [1343.69, 33.83, 73.56],
-];
-const FIGMA_FONT_SIZE = 245.697;
-const PATTERN_WIDTH = 1380; // bredden af CLAYFACE i Figma
-const LETTER_WIDTH = PATTERN_WIDTH / 8;
-
-// px → em, så dråberne følger titlens størrelse
-function toEm(px) {
-  return `${px / FIGMA_FONT_SIZE}em`;
-}
-
-// dråber under ét ord. lange ord får mønstret igen efter 8 bogstaver
-function MeltDrips({ letters }) {
-  const wordWidth = letters * LETTER_WIDTH;
-  const drips = [];
-
-  for (let start = 0; start < wordWidth; start += PATTERN_WIDTH) {
-    for (const [left, width, height] of DRIPS) {
-      // kun dråber, der slutter inden for ordet
-      if (start + left + width <= wordWidth) {
-        drips.push({ left: start + left, width, height });
-      }
-    }
-  }
-
-  return drips.map((drip) => (
-    <span
-      key={drip.left}
-      className={styles.drip}
-      aria-hidden="true"
-      style={{ "--left": toEm(drip.left), "--width": toEm(drip.width), "--height": toEm(drip.height) }}
-    />
-  ));
 }

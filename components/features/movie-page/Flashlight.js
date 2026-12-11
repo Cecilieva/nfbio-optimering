@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Flashlight.module.css";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -19,7 +20,8 @@ const AUTO_STEP_MS = 2000;
 /**
  * KAMPAGNE: CLAYFACE – kun på Clayface-filmsiden
  * Lommelygten: billedet i mørke, kun lyskeglen viser det. Figma "Lommelygte"
- * Følger musen zone for zone – ellers vandrer den selv
+ * Følger musen zone for zone – ellers vandrer den selv.
+ * Med "Reducer bevægelse" er der ingen lommelygte – hele billedet vises (CSS)
  *
  * @param {object} props
  * @param {string} props.image
@@ -83,7 +85,8 @@ export default function Flashlight({ image }) {
         data-mode={zone ? "follow" : "auto"}
         style={{ "--light-x": position.x, "--light-y": position.y }}
       >
-        <img src={image} alt="" className={styles.image} />
+        {/* fill: billedet fylder keglen (som MovieHero). preload: det største billede øverst på siden */}
+        <Image src={image} alt="" fill preload sizes="100vw" className={styles.image} />
       </div>
     </div>
   );

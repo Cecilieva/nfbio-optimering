@@ -57,6 +57,8 @@
   --palette-blue-pale: #dce6ff; /* Option button/Aktiv baggrund */
   --palette-seat-family: #8c95bb; /* Biografstole/Ledig */
   --palette-seat-soft-family: #b9c0db; /* Biografstole/Ledig sart */
+  --palette-amber: #a84f00; /* status/warning - varm orange i stedet for gul, så advarslen springer i øjnene og kan læses på den lyse baggrund (kontrast over 4.5:1) */
+  --palette-ochre: #856200; /* status/warning - mørk gul, kontrast over 4.5:1 på cremen */
 
   /* KAMPAGNE: KATTEN MED HATTEN – farverne i "Titel – hopper" */
   --palette-hop-red: #e8473b;
@@ -79,6 +81,8 @@
   --color-status-error: var(--palette-red); /* status/error */
   --color-status-warning: var(--palette-yellow); /* status/warning - fx "Få pladser" */
   --color-status-available: var(--palette-green); /* status/Ledighed - "Ledige pladser" */
+  --color-status-few-dot: var(--palette-yellow); /* "Få pladser"-prikken - samme gule i alle film */
+  --color-status-dot-stroke: transparent; /* Kanten om den grønne og gule prik - kun i familie */
   /* Toning: bg/Primær med gennemsigtighed (som i figma) */
   --color-toning-0: color-mix(in srgb, var(--color-background) 0%, transparent); /* Toning/0% */
   --color-toning-70: color-mix(in srgb, var(--color-background) 70%, transparent); /* Toning/70% - fx hover på filmkort */
@@ -458,16 +462,12 @@
   --size-hall-row-label: 1.25rem; /* 20px - rækkenummeret i hver side */
   --size-hall-screen-height: 2.5rem; /* 40px - lærredet */
   --size-hall-screen-line: 0.8125rem; /* 13px - den lyse streg øverst på lærredet */
-  --space-hall-legend: 1.125rem; /* 18px - mellem punkterne i forklaringen */
-  --radius-hall-map: 0.875rem; /* 14px - boksen om salen */
-  --font-size-hall-legend: 0.8125rem; /* 13px - "Ledig", "Optaget" … */
   --scale-seat-hover: 1.15; /* Et sæde løfter sig lidt ved hover */
-  --size-seat-map-screen-width: 35rem; /* 560px - lærredet over salen */
+  --size-seat-panel-width: 21.375rem; /* 342px - panelet "Dine billetter" ved siden af salen på filmsiden */
   /* "Udsigt fra sædet": lærredet i perspektiv - helt ude i siden og forrest/bagerst */
   --size-seat-view-screen-height: 5.938rem; /* 95px - lærredet set fra sædet … */
   --size-seat-view-screen-box-width: 14.75rem; /* 236px - … selve lærredet uden glød */
   --size-seat-view-screen-box-height: 5.5rem; /* 88px */
-  --aspect-seat-view-screen: 236 / 88; /* Lærredet beholder sin form, når det bliver mindre på en lav skærm */
   --size-seat-view-screen-glow: 2.5rem; /* 40px - gløden stikker så langt ud til alle sider */
   --perspective-seat-view: 25rem; /* Hvor kraftig 3D-effekten er (mindre = kraftigere) */
   --angle-seat-view-turn: 30deg; /* Lærredet drejer højst så meget, når man sidder helt ude i siden … */
@@ -476,9 +476,9 @@
   --scale-seat-view-back: 0.8; /* … bagerste række: mindre */
   --distance-seat-view-screen: 1.5px; /* Lærredet glider lidt op på plads */
 
-  /* Købsflowet (Figma "Trin-header" og "Vælg antal-kort") */
+  /* Købsflowet (Figma "Trin-header" og overlays) */
   --size-step-bar-height: 4px; /* en streg i trinbjælken */
-  --size-ticket-card-width: 29.167rem; /* 467px - "Vælg antal-kort" */
+  --size-ticket-card-width: 29.167rem; /* 467px - bredden på overlays (fx "Tiden er udløbet") */
   --size-stepper-count: 1.25rem; /* 20px - tallet mellem plus og minus */
   --opacity-stepper-disabled: 0.4;
   --size-bottom-bar-height: calc(var(--size-icon) + 2 * var(--space-6)); /* 72px - 24px stol + luften over og under */
@@ -499,8 +499,7 @@
   --size-ticket-logo-height: 38px; /* isbjørnens højde */
   --space-ticket-logo-bottom: 9px; /* isbjørnen fra bunden af stubben */
   --scale-ticket-compact: 0.78; /* mobil: billetten (360px) bliver mindre, så den kan være inde i sprækken på en 320px skærm */
-  --scale-popcorn-start: 40%; /* Popkornet er lille, mens det flyver op … */
-  --scale-popcorn-pop: 135%; /* … og popper lidt for stort, før det falder på plads */
+  --size-popcorn-shower: 2rem; /* 32px - popkornene, der skydes op på billetsiden */
 
   /* Trailer-vinduet (Figma: 960 × 600 - 60px top + 960 × 540 video) */
   --size-trailer-width: 60rem; /* 960px */
@@ -531,7 +530,7 @@
   --duration-movie-hero-title: 900ms;
   --delay-movie-hero-title: 400ms;
   --delay-movie-hero-details: 800ms; /* Fakta og knapper kommer til sidst */
-  --duration-title-wave-loop: 4s; /* Bølgen i titlen går hvert 4. sekund (ét ord bevæger sig i 450ms af dem) */
+  --duration-title-wave-loop: 4s; /* Bølgen i titlen går hvert 4. sekund (ét ord bevæger sig i 450ms af dem). Også Kattens hop */
   --duration-title-wave-hop: 450ms; /* Ét hop i bølgen - bruges, når man holder musen over titlen */
   --delay-title-wave: 150ms; /* Tid mellem ordene i bølgen */
   --delay-title-wave-start: calc(var(--delay-movie-hero-title) + var(--duration-movie-hero-title)); /* Når titlen er gledet på plads */
@@ -551,11 +550,9 @@
   --duration-loading-dots: 1.6s; /* Prikkerne: én runde fra ingen til tre prikker */
   --duration-popcorn-wobble: 1.4s; /* Popkorn-bægeret svinger fra den ene side til den anden */
   --duration-popcorn-smoke: 2.4s; /* Én røgstribe over de brændte popkorn */
-  --duration-ticket-print: 2.81s; /* Billetten printes ud af sprækken, og popkornene drysser imens */
-  --duration-popcorn-burst: 480ms; /* Ét popkorn: flyver op i fire hop og popper */
+  --duration-ticket-print: 2.81s; /* Billetten printes ud af sprækken - bagefter skydes popkornene op (PopcornShower) */
   --duration-ticket-done: 400ms; /* "Rigtig god fornøjelse!" toner frem, når billetten er printet */
   --delay-ticket-print: 3s; /* "Din billet klargøres til udprintning" står så længe, før billetten printes */
-  --delay-popcorn-shower: calc(var(--delay-ticket-print) + var(--duration-ticket-print)); /* Popkornene kommer først, når billetten er printet - som tegn på succes */
 
   /* Easing: hvordan en bevægelse tager fart og bremser op.
      Samles her, så alle animationer på sitet føles ens. */
@@ -622,20 +619,16 @@
   /* titlen: figma 245.7px, her 208px (8 × 26) så CLAYFACE passer i kolonne 2-11.
      14,45vw ≈ 208px ved 1440px -> mindre på smalle skærme */
   --font-size-movie-title-melt: min(13rem, 14.45vw);
-  /* dråberne - i em, så de følger titlen (figma px ÷ 245.697) */
-  --position-title-melt-drip: 0.64714em; /* Fast: dråben starter 159px nede … */
-  --size-title-melt-drip-start: 0.01628em; /* … og er 4px høj */
-  --distance-title-melt-drip: 0.01814em; /* Smelter: dråben er rykket 4.457px ned (til 163.457px) */
-  --blur-title-melt-drip: 0.00509em; /* Smelter: let sløret (Layer blur 1.25px) */
-  --color-title-melt-drip-middle: color-mix(in srgb, var(--color-text) 95%, transparent); /* Dråbens gradient: text/Primær … 95 % ved 45 % … */
-  --color-title-melt-drip-end: color-mix(in srgb, var(--color-text) 0%, transparent); /* … og gennemsigtig forneden */
-  --space-movie-title-melt-drip: 0.4em; /* plads til dråberne - halv længde, ellers sidder titlen for højt */
+  /* dråberne - i em, så de følger titlen */
+  --space-movie-title-melt-drip: 0.4em; /* plads under titlen til dråberne (resten løber ned bag infobaren) */
+  --space-movie-title-melt-bleed: 0.1em; /* WebGL-canvasset går lidt ud over titlen, så varmebølgen ikke klippes */
+  --space-movie-title-melt-overflow: 0.5em; /* … og længere ned, så de lange dråber kan ses */
   --space-movie-title-melt-row: 0.1em; /* hvis en lang titel går over 2 linjer */
   --font-size-movie-title-melt-compact: 4rem; /* 64px (8 × 8) på tablet og mobil */
   --font-size-movie-title-melt-narrow: min(var(--font-size-movie-title-melt-compact), 16vw); /* smalle telefoner: CLAYFACE er 5,5 × skriftstørrelsen bred, så den skal kunne krympe */
   --line-height-movie-title-melt: 0.8;
-  --duration-title-melt: 7s; /* ned 3,5 s -> hænger 2,1 s -> op 1,4 s */
-  --easing-title-melt-down: cubic-bezier(0.45, 0, 0.2, 1); /* dråberne: langsom start, blødt stop */
+  --duration-title-melt-pulse: 8s; /* Pulsen starter hvert 8. sekund: ca. 3,5 s smeltning og så ro */
+  --duration-title-melt-pulse-compact: calc(var(--duration-title-melt-pulse) * 1.5); /* Hvert 12. sekund på tablet og mobil */
   --size-flashlight: 40cqw; /* lyskeglen: 576px ved 1440px = 40 % af heroens bredde (i Figma 480px – gjort større) */
   --size-flashlight-compact: 70cqw; /* små telefoner: 70 % af heroens bredde, så lyskeglen er til at se */
   --size-rec-dot: 0.625rem; /* 10px - den røde prik ved "REC" */
@@ -673,6 +666,8 @@
   --color-star: var(--palette-ink); /* Stjerner/Stjerne primær */
   --color-seat-free: var(--palette-seat-family); /* Biografstole/Ledig */
   --color-seat-free-soft: var(--palette-seat-soft-family); /* Biografstole/Ledig sart */
+  --color-status-warning: var(--palette-ochre); /* status/warning - fx "Få pladser" og advarslen ved sædevalget */
+  --color-status-dot-stroke: var(--palette-ink-muted); /* blågrå kant, så prikkerne kan ses på cremen */
   /* mindre hinde, så cremen ikke bleger billedet */
   --opacity-projector-on: 0.05;
   --opacity-projector-drift: 0.1;

@@ -7,6 +7,7 @@ import LinkLoader from "@/components/features/loading/LinkLoader";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import TextField from "@/components/ui/TextField";
+import { SearchIcon } from "./HeaderIcons";
 import styles from "./HeaderSearch.module.css";
 
 // Så mange resultater vises højst i listen – og så mange af dem er altid biografer (hvis der er nogen, der passer),
@@ -167,7 +168,7 @@ export default function HeaderSearch({ movies, cinemas = [], className, triggerC
         aria-expanded={open}
         onClick={toggle}
       >
-        <Image src="/icons/search.svg" alt="" width={24} height={24} />
+        <SearchIcon />
       </button>
 
       {open && (
@@ -232,7 +233,7 @@ export default function HeaderSearch({ movies, cinemas = [], className, triggerC
                       >
                         {/* Plakaten eller biografens billede – eller en tom boks */}
                         {item.image ? (
-                          <img src={item.image} alt="" className={styles.poster} />
+                          <Image src={item.image} alt="" width={40} height={60} className={styles.poster} />
                         ) : (
                           <span className={styles.poster} aria-hidden="true" />
                         )}

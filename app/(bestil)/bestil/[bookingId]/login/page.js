@@ -50,10 +50,10 @@ export default async function BookingLoginPage({ params, searchParams }) {
   ]);
   // Adressen på denne side - så login og "Opret profil" kan sende en tilbage hertil bagefter
   const here = `/bestil/${bookingId}/login`;
-  // "Tilbage" fører til "Vælg dine pladser" for samme forestilling, med de sæder man har valgt
+  // "Tilbage" fører til sædevalget på filmsiden for samme forestilling, med de sæder man har valgt
   const seatsHref = `/bestil/saeder/${booking.showtime_id}?booking=${bookingId}`;
 
-  // "Vælg pladser igen" på "Tiden er udløbet" fører til "Vælg dine pladser" med de samme billetter.
+  // "Vælg pladser igen" på "Tiden er udløbet" fører til sædevalget på filmsiden med de samme billetter.
   // ?booking=… fortæller sædevalget, hvilken reservation man kommer fra
   const restartHref = `/bestil/saeder/${booking.showtime_id}?booking=${bookingId}`;
 
@@ -71,7 +71,7 @@ export default async function BookingLoginPage({ params, searchParams }) {
     // og man scroller kun inde i kortet til højre
     <main id="indhold" className={styles.page} data-fit-screen={mode === "signup" || undefined}>
       {/* Fra gæst eller opret profil fører "Tilbage" kun ét skridt tilbage: til "Har du en profil?" */}
-      <StepHeader step={3} title="Dine oplysninger" backHref={mode === "login" ? seatsHref : here} />
+      <StepHeader step={2} title="Dine oplysninger" backHref={mode === "login" ? seatsHref : here} />
 
       {/* "Din ordre" og log ind / gæst ved siden af hinanden - under hinanden på mobil */}
       <div className={styles.columns}>

@@ -1,0 +1,56 @@
+/* Boksen under "Din forestilling": salen | skillelinje | "Dine billetter" */
+.box {
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--space-8);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-option-background);
+}
+
+/* Den lodrette skillelinje mellem salen og panelet */
+.divider {
+  flex-shrink: 0;
+  width: var(--border-width);
+  background: var(--color-border);
+}
+
+.panel {
+  flex-shrink: 0;
+  width: var(--size-seat-panel-width);
+}
+
+/* Advarslen i panelet, fx "Vælg 1 plads mere i salen." - gul som "Få pladser".
+   Den har altid plads til 2 linjer (også når den er tom), så panelet - og salen, der er centreret ved siden af -
+   ikke hopper, når advarslen kommer og går */
+.warning {
+  min-height: 2lh;
+  margin: 0;
+  color: var(--color-status-warning);
+  font-size: var(--font-size-x-small);
+  line-height: var(--line-height-snug);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-status-error);
+  font-size: var(--font-size-x-small);
+  line-height: var(--line-height-snug);
+}
+
+/* Tablet og mobil: panelet under salen, og skillelinjen ligger ned */
+@media (max-width: 64rem) { /* 1024px */
+  .box {
+    flex-direction: column;
+    padding: var(--space-4);
+  }
+
+  .divider {
+    width: auto;
+    height: var(--border-width);
+  }
+
+  .panel {
+    width: auto;
+  }
+}

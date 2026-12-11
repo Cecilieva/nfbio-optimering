@@ -23,8 +23,23 @@ function seatPosition(seats, rows) {
   return { depth, side };
 }
 
-// Panelet ved siden af salen: hvordan lærredet ser ud fra de valgte sæder,
-// række og sæder, antal billetter, prisen og knappen videre.
+// Stolene under lærredet: de valgte sæder i den form, de sidder i salen (forreste række øverst).
+// Giver hvor mange kolonner der skal være plads til, og hver stols kolonne og række (fra 1).
+// Sæder, man ikke har valgt, og gange bliver til tomme felter
+function chairLayout(seats) {
+  if (seats.length === 0) {
+    return { columns: 1, chairs: [] };
+  }
+  const firstColumn = Math.min(...seats.map((seat) => seat.col));
+  const firstRow = Math.min(...seats.map((seat) => seat.row_number));
+  return {
+    columns: Math.max(...seats.map((seat) => seat.col)) - firstColumn + 1,
+    chairs: seats.map((seat) => ({ id: seat.id, column: seat.col - firstColumn + 1, row: seat.row_number - firstRow + 1 })),
+  };
+}
+
+// Panelet "Dine billetter" ved siden af salen: hvordan lærredet ser ud fra de valgte sæder,
+// billettyperne, række og sæder, en evt. advarsel, antal billetter, prisen og knappen videre.
 // Hver gang man vælger sæder, glider lærredet på plads og drejer sig til den vinkel,
 // man ser det fra: skråt, hvis man sidder i siden, og større, jo tættere man sidder på.
 //
@@ -32,12 +47,13 @@ function seatPosition(seats, rows) {
 //   rows     - hele salen (fra getSeatMap) - bruges til at regne ud, hvor i salen man sidder
 //   quantity - hvor mange billetter man har valgt
 //   totalDkk - den samlede pris
-//   children - knappen nederst, fx "Til betaling"
-export default function SeatView({ seats, rows, quantity, totalDkk, children }) {
+//   tickets  - billettyperne (TicketCounter) under udsigten
+//   message  - en advarsel over prisen, fx "Vælg 1 plads mere i salen."
+//   children - knappen nederst, fx "Fortsæt"
+export default function SeatView({ seats, rows, quantity, totalDkk, tickets, message, children }) {
   const parts = formatSeatParts(seats);
 
-  // Én stol pr. billet: de valgte er blå, resten er ledige
-  const chairs = Array.from({ length: quantity }, (_, index) => index < seats.length);
+  const layout = chairLayout(seats);
 
   // Skifter, når man vælger et andet sæde - så starter animationen forfra (se key nedenfor)
   const selectionKey = seats.map((seat) => seat.id).join("-");
@@ -52,7 +68,7 @@ export default function SeatView({ seats, rows, quantity, totalDkk, children }) 
   };
 
   return (
-    <aside className={styles.panel} aria-label="Udsigt fra sædet">
+    <aside className={styles.panel} aria-label="Dine billetter">
       <div className={styles.view} aria-hidden="true">
         <p className={styles.label}>LÆRRED</p>
         <div key={selectionKey} className={styles.screen}>
@@ -60,12 +76,20 @@ export default function SeatView({ seats, rows, quantity, totalDkk, children }) 
             <img src="/icons/seats/screen-straight.svg" alt="" className={styles.screenImage} />
           </div>
         </div>
-        <div className={styles.chairs}>
-          {chairs.map((selected, index) => (
-            <Seat key={index} state={selected ? "selected" : "free"} />
+        {/* --chair-columns: hvor mange kolonner stolene fylder (se .chairs) */}
+        <div className={styles.chairs} style={{ "--chair-columns": layout.columns }}>
+          {layout.chairs.map((chair) => (
+            <Seat
+              key={chair.id}
+              state="selected"
+              className={styles.chair}
+              style={{ gridColumn: chair.column, gridRow: chair.row }}
+            />
           ))}
         </div>
       </div>
+
+      {tickets}
 
       {/* Række og sæder. aria-live: skærmlæseren siger det, når man vælger et sæde */}
       <dl className={styles.boxes} aria-live="polite">
@@ -78,6 +102,8 @@ export default function SeatView({ seats, rows, quantity, totalDkk, children }) 
           <dd className={styles.value}>{parts.seats || "–"}</dd>
         </div>
       </dl>
+
+      {message}
 
       <div className={styles.summary}>
         <div className={styles.amount}>

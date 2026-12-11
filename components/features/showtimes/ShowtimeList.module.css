@@ -112,6 +112,11 @@
 
 /* ---------- 3. Skemaet: 7 lige brede kolonner ---------- */
 
+/* "Din forestilling": 24px fra skemaet (16px fra .showtimes + 8px her) */
+.selected {
+  padding-top: var(--space-2);
+}
+
 .schedule {
   display: grid;
   grid-template-columns: repeat(7, minmax(var(--size-showtime-day-min), 1fr));
